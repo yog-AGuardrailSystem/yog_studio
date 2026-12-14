@@ -216,7 +216,8 @@ def test_api_modify_and_bundle(tmp_path):
         r = c.post("/modify/bundle", json={**body, "policy_id": pid})
         assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
         z = zipfile.ZipFile(io.BytesIO(r.content))
-        assert sorted(z.namelist()) == ["README.txt", "policy.yog", "smart_home_mcp.py", "yog.py", "yog_runtime.py"]
+        assert sorted(z.namelist()) == ["README.txt", "YOG-LICENSE.txt", "YOG-NOTICE.txt", "policy.yog", "smart_home_mcp.py",
+                                    "yog.py", "yog_runtime.py"]
         assert z.read("policy.yog").decode() == NIGHT
         assert "@yog_guard(" in z.read("smart_home_mcp.py").decode()
     finally:

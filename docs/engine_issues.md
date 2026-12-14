@@ -1,6 +1,6 @@
 # Engine issues found by Studio (for the engine team)
 
-Studio does not patch `engine/yog.py`; it works around these and records them here.
+Studio does not patch the vendored engine (`engine/yog_ref.py`, `engine/c_front/`); it works around these and records them here. Rows 1-22 were found on the pre-1.0 engine; the section "Re-tested on YOG 1.0.0" at the end gives each row's status at c68b262.
 
 | # | Issue | Studio workaround |
 |---|---|---|
@@ -38,3 +38,31 @@ Agreement checked (Nov 2026): the 95 gold policies / 298 scenarios, 82 shipped p
 | 20 | `yogc run` reports a decision query (`query can_x(bob, db)`) as TRUE when only a **deny** clause matches: the same as Python issue #1. | Studio answers decision queries with `check()` only; `run` is used for fact/rule queries. |
 | 21 | `yogc run` prints bindings unquoted and comma-joined: a value `"a, Y=b"` prints as `X=a, Y=b, …`, and the string `"5"` and the integer `5` look the same. | `CEngineAdapter.ask()` takes TRUE/FALSE and the trace from C; bindings come from the reference engine and are shown only when it gives the same answer. |
 | 22 | An evaluation error in one query makes `yogc run` stop with exit status 2: later queries get no answer. | Studio runs one query per `yogc run` (the program's own queries are blanked); an error is "failing closed". |
+
+## Re-tested on YOG 1.0.0 (`main` c68b262, Dec 2026)
+
+Studio now vendors YOG 1.0.0: the C engine in `engine/c_front/` and the reference as `engine/yog_ref.py` (it moved to `reference/yog_ref.py` upstream). v1 policies (no `version` line) behave as before. The full Studio suite passes on the 1.0 reference. The C rows were checked by reading the 1.0 source; they still have to be confirmed by running the C suite (CI or Linux).
+
+| # | Status at 1.0 | Notes |
+|---|---|---|
+| 1 | **Still applies** | `Engine.ask()` on `can_x(bob, db)` with a matching allow and deny returns TRUE; `check()` says DENY. Studio keeps using `check()`. |
+| 2 | Fixed | `yog_ref.py __main__` now just loads a policy file and runs its queries. |
+| 3, 4 | Fixed for v2 policies | Language v2 has typed `input` declarations and JSON requests (`args`, `env`, `facts`), so no placeholder facts are needed. v1 policies keep the old convention until Studio moves to v2 (plan stage 2). |
+| 5 | Partly fixed | `docs/SPEC.md` is the 1.0 language specification with compile rules C0-C9. |
+| 6 | Still applies | `Parser._wild` is still class-level. Harmless. |
+| 7 | Fixed | Mixed-type comparison now raises `YogError("cannot compare a string with an integer")`. The adapter's DENY "engine error, failing closed" covers it. |
+| 9 | Still applies | No parse-tree dump; `yogc` has `validate`/`explain` but no AST output. |
+| 11 | Still applies to text context | `compile_context` still turns every `;` into a newline. 1.0 adds `yogc check-json`/`batch-json`, which takes facts as typed JSON and is not affected. Studio keeps the guard for v1 text context and moves to JSON in stage 2. |
+| 12 | Still applies | `yogc batch` still reads 4096-byte lines and splits on `|`. Same workaround; `batch-json` replaces it in stage 2. |
+| 14 | Partly fixed | `yogc validate` (Studio now uses it to compile) and `yogc explain` exist. |
+| 15 | Still applies | Wording still differs; 1.0's new messages (version, input, built-in, obligation) use the same text in both engines and have stable codes in `diagnostics.py`. |
+| 19 | Fixed text, same behaviour | Both engines now say "cannot compare a string with an integer". |
+
+### New on 1.0
+
+| # | Issue | Studio workaround |
+|---|---|---|
+| 23 | `yogc explain` with no request lists allow/deny clauses and prints the old precedence line ("DENY > ALLOW"); `require_approval` clauses are left out. | Studio builds its readback from the reference parser, not from `explain`'s summary text. |
+| 24 | There is no `v1.0.0` tag and no GitHub Release; the `release.yml` runs of 4 Dec failed. | Studio pins the commit (c68b262) in `engine/VERSION` and builds its own binaries for the Download page. |
+| 25 | The release matrix has no Intel macOS build (only `macos-arm64`). | Studio cross-compiles both macOS targets itself (plan phase 5). |
+| 26 | `REQUIRE_APPROVAL` is a third decision. Studio's contract (`CheckResult`, `Scenario`) still has two. | Until Studio's contract widens (plan phase 3), `fold_approval()` in `engine/adapter.py` reports it as DENY with the reason "requires approval (...); Studio does not run approvals yet". Fail-closed. |

@@ -14,6 +14,16 @@ class CheckResult(BaseModel):
     trace: list[str]
 
 
+def fold_approval(decision: str, reason: str) -> tuple[Literal["ALLOW", "DENY"], str]:
+    """YOG 1.0 can answer REQUIRE_APPROVAL. Until Studio's contracts carry that third outcome, it is reported as DENY
+    (fail closed: nothing is allowed unattended) with the engine's reason kept. Anything unknown is a DENY too."""
+    if decision == "ALLOW":
+        return "ALLOW", reason
+    if decision == "REQUIRE_APPROVAL":
+        return "DENY", f"requires approval ({reason}); Studio does not run approvals yet, so this is a DENY"
+    return "DENY", reason
+
+
 class Diagnostic(BaseModel):
     """One problem found while compiling. `message` is the engine's own text; `hint` explains it in plain English."""
     code: str                          # stable id, e.g. "undefined_predicate" (the UI keys fixes off this)
@@ -28,14 +38,14 @@ class Diagnostic(BaseModel):
 
 class TokenInfo(BaseModel):
     kind: str
-    value: str | int | None = None
+    value: bool | str | int | None = None     # bool first: true/false are tokens of their own in YOG 1.0
     line: int
 
 
 class PredicateInfo(BaseModel):
     name: str
     arity: int
-    role: Literal["fact", "rule", "decision"]
+    role: Literal["fact", "rule", "decision", "input"]   # input = supplied with each request (language v2)
     clauses: int                       # facts or clauses that define it
     line: int | None = None
 
@@ -71,7 +81,7 @@ class WhyStep(BaseModel):
 
 
 class ClauseWhy(BaseModel):
-    kind: Literal["allow", "deny"]
+    kind: Literal["allow", "deny", "require_approval"]
     line: int
     head: str
     status: Literal["matched", "failed", "head_mismatch", "error"]

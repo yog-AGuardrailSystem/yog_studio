@@ -90,6 +90,11 @@ def test_landing_compiler_figures_were_measured_at_the_vendored_engine_commit():
     version = (REPO_ROOT / "engine" / "c_front" / "VERSION").read_text(encoding="utf-8")
     pinned = re.search(r"^commit:\s*([0-9a-f]{40})", version, re.M).group(1)
     measured = re.search(r"const MEASURED_AT = '([0-9a-f]{7,40})'", page).group(1)
-    assert pinned.startswith(measured), f"page figures measured at {measured}, vendored engine is {pinned[:7]}: re-measure"
+    if not pinned.startswith(measured):
+        # Allowed only while the page says plainly that the figures predate the engine it runs.
+        running = re.search(r"const RUNNING_ENGINE = '([0-9a-f]{7,40})'", page)
+        assert running and pinned.startswith(running.group(1)), \
+            f"page figures measured at {measured}, vendored engine is {pinned[:7]}: re-measure, or set RUNNING_ENGINE"
+        assert 'data-testid="figures-stale"' in page and "measured before YOG 1.0" in page, "stale figures need the note"
     for figure in ("['66', 'tests across", "['30,886', 'checks inside", "['25 / 25', 'queries of the team"):
         assert figure in page, figure

@@ -20,6 +20,7 @@ Selecting it: YOG_ENGINE=c. The binary is $YOG_YOGC, or built from engine/c_fron
 """
 import atexit
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -29,7 +30,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 from app.engine.adapter import (AskResult, CheckResult, CompileInfo, EngineAdapter, EngineError, QuerySpec,
-                                WhyResult)
+                                WhyResult, fold_approval)
 from app.engine.c_build import find_tool
 from app.engine.diagnostics import classify
 from app.engine.python_prototype import PythonPrototypeAdapter, _parse_text
@@ -40,7 +41,8 @@ BATCH_TIMEOUT_MAX_S = 60.0
 MAX_LINE_BYTES = 3500               # yogc reads 4096-byte lines; stay well under so a line is never split in two
 MAX_BATCH = 500                     # requests per process
 CACHE_SIZE = 16
-KEYWORDS = {"fact", "rule", "allow", "deny", "query", "not"}
+KEYWORDS = {"fact", "rule", "allow", "deny", "query", "not",          # bare words that are not identifiers (YOG 1.0)
+            "require_approval", "obligation", "input", "version", "true", "false"}
 _BARE = re.compile(r"[a-z][a-z0-9_]*\Z")
 _BAD_VALUE = re.compile(r"[\x00-\x1f\x7f\"\\;|]")
 _WS = re.compile(r"[\s\x00-\x1f\x7f|]")
@@ -67,8 +69,8 @@ class _Refused(Exception):
 
 # ------------------------------------------------------------------ context guard (G3)
 def _render_const(val) -> str:
-    if isinstance(val, bool):
-        raise _Refused("boolean value in a context fact")
+    if isinstance(val, bool):                      # YOG 1.0 has booleans: true / false (a text "true" is quoted below)
+        return "true" if val else "false"
     if isinstance(val, int):
         return str(val)
     if isinstance(val, str):
@@ -145,7 +147,7 @@ class _Policies:
         path = self._tmp() / f"{key}.yog"
         path.write_bytes(policy.encode("utf-8", "surrogatepass"))
         try:
-            p = subprocess.run([str(yogc), "batch", str(path)], stdin=subprocess.DEVNULL, capture_output=True,
+            p = subprocess.run([str(yogc), "validate", str(path)], stdin=subprocess.DEVNULL, capture_output=True,
                                timeout=BATCH_TIMEOUT_BASE_S)
         except subprocess.TimeoutExpired:
             path.unlink(missing_ok=True)
@@ -162,22 +164,39 @@ class _Policies:
         return None, CompileError(last[:300])
 
 
-def _parse_responses(stdout: str, trace: bool) -> list[tuple[str, str, list[str]]]:
-    """`DECISION|reason` [`> trace` ...] `--` blocks -> [(decision|'ERROR', text, trace lines)]."""
-    blocks: list[tuple[str, str, list[str]]] = []
+DECISIONS = ("ALLOW", "DENY", "REQUIRE_APPROVAL")
+
+
+def _parse_responses(stdout: str, trace: bool) -> list[tuple[str, str, list[str], list[dict]]]:
+    """`DECISION|reason` [`OBLIGATION|{json}` ...] [`> trace` ...] `--` blocks
+    -> [(decision|'ERROR', text, trace lines, obligations)]. A malformed obligation line makes the block an ERROR."""
+    blocks: list[tuple[str, str, list[str], list[dict]]] = []
     head: str | None = None
     lines: list[str] = []
+    obligations: list[dict] = []
+    broken = False
     for raw in stdout.split("\n"):
         if raw == "--":
             if head is None:
-                blocks.append(("ERROR", "malformed response", []))
+                blocks.append(("ERROR", "malformed response", [], []))
             else:
                 kind, _, rest = head.partition("|")
-                blocks.append((kind if kind in ("ALLOW", "DENY") else "ERROR", rest, lines))
-            head, lines = None, []
+                if broken:
+                    blocks.append(("ERROR", "malformed obligation in the C engine's answer", [], []))
+                else:
+                    blocks.append((kind if kind in DECISIONS else "ERROR", rest, lines, obligations))
+            head, lines, obligations, broken = None, [], [], False
         elif head is None:
             if raw:
                 head = raw
+        elif raw.startswith("OBLIGATION|"):
+            try:
+                o = json.loads(raw[len("OBLIGATION|"):])
+                if not isinstance(o, dict) or not isinstance(o.get("name"), str) or not isinstance(o.get("args"), list):
+                    raise ValueError
+                obligations.append({"name": o["name"], "args": o["args"]})
+            except ValueError:
+                broken = True
         elif raw.startswith("> "):
             lines.append(raw[2:])
         elif raw == ">":
@@ -265,16 +284,17 @@ class CEngineAdapter(EngineAdapter):
             return _fail(f"could not run the C engine ({e})")
         out = p.stdout.decode("utf-8", "replace")
         blocks = _parse_responses(out + ("--\n" if out else ""), True)
-        if p.returncode not in (0, 3) or len(blocks) != 1:
+        if p.returncode not in (0, 3, 4) or len(blocks) != 1:          # 0 allow, 3 deny, 4 require approval
             msg = p.stderr.decode("utf-8", "replace").strip().splitlines()
             return _fail(msg[-1][:200] if msg else f"the C engine exited with status {p.returncode}")
         return self._to_result(*blocks[0])
 
     @staticmethod
-    def _to_result(kind: str, text: str, trace: list[str]) -> CheckResult:
+    def _to_result(kind: str, text: str, trace: list[str], obligations: list[dict] | None = None) -> CheckResult:
         if kind == "ERROR":
             return _fail(text or "evaluation error")
-        return CheckResult(decision=kind, reason=text, trace=trace)    # type: ignore[arg-type]
+        decision, reason = fold_approval(kind, text)
+        return CheckResult(decision=decision, reason=reason, trace=trace)
 
     def validate(self, policy: str) -> list[str]:
         try:

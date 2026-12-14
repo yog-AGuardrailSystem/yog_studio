@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from app.api.deps import get_adapter
 from app.api.device import get_audit
 from app.api.policies import _max_policies, get_store
-from app.core.config import EXAMPLES_DIR
+from app.core.config import ENGINE_LICENSE_FILES, EXAMPLES_DIR
 from app.core.facts import FactError
 from app.core.pyast import SourceError
 from app.engine.adapter import EngineAdapter, EngineError
@@ -285,7 +285,7 @@ def export_preview(req: ExportRequest, store: PolicyStore = Depends(get_store)) 
         return {"ok": False, "reason": "this policy is still the offline placeholder", "files": []}
     files = ["policy.yog", "REPORT.html", "scenarios.json", "manifest.json"]
     if req.source:
-        files += [req.filename, "yog_runtime.py", "yog.py", "README.txt"]
+        files += [req.filename, "yog_runtime.py", "yog.py", *ENGINE_LICENSE_FILES, "README.txt"]
     return {"ok": True, "reason": "", "files": files, "policy_id": rec.id}
 
 

@@ -11,7 +11,7 @@ Status: `backed` = a file in this repo (code, test or committed result) demonstr
 | id | claim on the site | status | evidence |
 |---|---|---|---|
 | C01 | The explorer's tokens, tree, checks and decisions come from the engine as you type | backed | backend/app/api/compile.py, e2e/landing.mjs |
-| C02 | DENY beats ALLOW; anything not allowed is denied | backed | engine/yog.py, backend/tests/test_compile_api.py |
+| C02 | DENY beats ALLOW; anything not allowed is denied | backed | engine/yog_ref.py, backend/tests/test_compile_api.py |
 | C03 | Every decision carries its reason (the clause that matched, or the default deny) and a trace of the facts it checked | backed | backend/app/api/compile.py, e2e/workbench.mjs |
 | C04 | Team example groups A to R run in the explorer | backed | backend/tests/test_team_examples.py, e2e/landing.mjs |
 | C05 | Lexer: 100% line coverage, 22/22 injected bugs (mutants) caught, 6,023 differential comparisons, 0 mismatches | aspirational | Quoted from the engine repo's lexer report (yog/docs/weekly/lexer_week4.md, lexer unchanged since e70af31); Studio has not re-run coverage, mutation testing or the 6,023-comparison fuzz. The test and check counts of the same report ARE re-measured: see C16 |

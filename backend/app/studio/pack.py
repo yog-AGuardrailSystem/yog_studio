@@ -9,7 +9,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core.config import ENGINE_PATH
+from app.core.config import ENGINE_LICENSE_FILES, ENGINE_PATH
 from app.engine.adapter import EngineAdapter
 from app.evaluate.evaluator import evaluate
 from app.explain.explainer import explain
@@ -84,6 +84,7 @@ def build(adapter: EngineAdapter, rec: PolicyRecord, *, agent_source: str | None
         files[filename] = res.patched_source.encode("utf-8")
         files["yog_runtime.py"] = RUNTIME_PATH.read_bytes()
         files["yog.py"] = ENGINE_PATH.read_bytes()
+        files.update({name: path.read_bytes() for name, path in ENGINE_LICENSE_FILES.items()})
         files["README.txt"] = (
             "Run your agent from this folder.\n"
             "Denied calls raise yog_runtime.YogDenied. The guard fails closed: any error means DENY.\n"

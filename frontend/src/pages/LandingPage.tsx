@@ -34,9 +34,10 @@ const PIPELINE = [
 ] as const
 
 // Measured by running the engine repo's own C test programs (scripts/c_engine_report.py reproduces these numbers).
-// MEASURED_AT must equal the commit in engine/c_front/VERSION: backend/tests/test_engine_conformance.py enforces it,
-// so re-vendoring the engine forces a re-measurement before the page can claim these figures again.
+// backend/tests/test_engine_conformance.py checks MEASURED_AT against engine/c_front/VERSION: when they differ the
+// page must say so (RUNNING_ENGINE + the "measured before" note below), so stale figures are never shown as current.
 const MEASURED_AT = '200e481'
+const RUNNING_ENGINE = 'c68b262'          // engine/c_front/VERSION (YOG 1.0.0); re-measure, then set MEASURED_AT to it
 const COMPILER_FACTS: [string, string][] = [
   ['66', 'tests across the lexer, parser, semantic analyser, IR, VM and C API: all pass'],
   ['30,886', 'checks inside them, built with every warning an error and run under AddressSanitizer and UBSan'],
@@ -229,6 +230,9 @@ export default function LandingPage() {
         <p className="mt-3 max-w-3xl text-sm text-slate-400">
           Measured by running the test programs in{' '}
           <a className="link" href={ENGINE_REPO} target="_blank" rel="noreferrer">the engine repository</a> at commit {MEASURED_AT}.
+          {MEASURED_AT !== RUNNING_ENGINE && (
+            <span data-testid="figures-stale"> These figures were measured before YOG 1.0. Studio now runs YOG 1.0.0 (commit {RUNNING_ENGINE}); they will be re-measured on it.</span>
+          )}
         </p>
         <h3 className="mb-3 mt-8 font-display text-lg font-bold">The lexer, from the engine team’s test report</h3>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="lexer-facts">

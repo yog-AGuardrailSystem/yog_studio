@@ -13,7 +13,7 @@ FROM gcc:13-bookworm AS cbuild
 WORKDIR /src
 COPY engine/c_front/ ./
 RUN gcc -std=c11 -O2 -Wall -Wextra -I src src/lexer/lexer.c tools/lexdump.c -o /lexdump \
- && gcc -std=c11 -O2 -I src -I include src/lexer/lexer.c src/parser/*.c src/sema/*.c src/ir/*.c src/vm/*.c src/api/yog.c tools/yogc.c -o /yogc
+ && gcc -std=c11 -O2 -I src -I include $(cat SOURCES) tools/yogc.c -o /yogc
 
 # Downloadable yogc packages for the /download page: Windows installer (NSIS) + zip, static Linux tarball, checksums.
 # Built from the same vendored engine/c_front, cross-compiled with mingw-w64; see scripts/build_downloads.sh.
