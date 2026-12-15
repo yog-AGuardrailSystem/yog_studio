@@ -76,7 +76,7 @@ Writing a capital letter in a fact. `Alice` is a variable, and a fact cannot con
 fact role(Alice, admin)
 ```
 
-YOG stops with "facts must be ground" ([what that means](/docs/help/errors#fact_not_ground)). Write `alice`, or `"Alice"` in quotes if you need the capital.
+YOG stops with "facts must be ground" ([what that means](/docs/help/errors#fact-not-ground)). Write `alice`, or `"Alice"` in quotes if you need the capital.
 
 ## What you learned
 

@@ -91,7 +91,7 @@ rule is_staff(Person):
     role(Someone, admin)
 ```
 
-`Person` is never given a value, so YOG refuses the rule ([details](/docs/help/errors#unbound_head_variable)).
+`Person` is never given a value, so YOG refuses the rule ([details](/docs/help/errors#unbound-head-variable)).
 
 **A rule that uses itself.** YOG does not allow rules that depend on themselves, directly or through other rules. That keeps every answer finite and fast:
 
@@ -103,7 +103,7 @@ rule above(A, B):
     above(B, A)
 ```
 
-See [rule cycles](/docs/help/errors#rule_cycle) for how to write a fixed number of levels instead.
+See [rule cycles](/docs/help/errors#rule-cycle) for how to write a fixed number of levels instead.
 
 ## What you learned
 

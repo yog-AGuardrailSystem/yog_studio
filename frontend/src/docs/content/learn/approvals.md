@@ -73,7 +73,7 @@ deny run_tool(Agent, shell):
     obligation audit("blocked", C)
 ```
 
-See [obligation not allowed](/docs/help/errors#obligation_not_allowed). If you want to log every denial, the program around the agent can do that for every DENY.
+See [obligation not allowed](/docs/help/errors#obligation-not-allowed). If you want to log every denial, the program around the agent can do that for every DENY.
 
 ## What you learned
 

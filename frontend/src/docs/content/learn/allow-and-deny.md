@@ -111,7 +111,7 @@ allow can_delete(User, DB):
     can_delete(User, DB)
 ```
 
-Give the fact its own name, such as `may_delete`. See [predicate role conflict](/docs/help/errors#predicate_role_conflict).
+Give the fact its own name, such as `may_delete`. See [predicate role conflict](/docs/help/errors#predicate-role-conflict).
 
 ## What you learned
 

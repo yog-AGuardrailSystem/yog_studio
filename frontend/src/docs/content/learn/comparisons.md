@@ -95,7 +95,7 @@ allow can_download(User, File):
     C = 3
 ```
 
-YOG has no `=` on its own. Use `==` to compare. Studio's Workbench offers a one-click fix ([details](/docs/help/errors#unexpected_character)).
+YOG has no `=` on its own. Use `==` to compare. Studio's Workbench offers a one-click fix ([details](/docs/help/errors#unexpected-character)).
 
 ## What you learned
 

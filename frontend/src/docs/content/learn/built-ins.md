@@ -96,7 +96,7 @@ allow run_tool(Agent, read_file):
     arg("path", P)
 ```
 
-`P` has no value yet when `under` runs. Swap the two lines ([details](/docs/help/errors#unbound_in_builtin)).
+`P` has no value yet when `under` runs. Swap the two lines ([details](/docs/help/errors#unbound-in-builtin)).
 
 ## What you learned
 

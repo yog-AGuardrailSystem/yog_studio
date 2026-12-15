@@ -96,7 +96,7 @@ allow run_tool(Agent, read_file):
     arg("path", P)
 ```
 
-Add `input arg(text, any)` under `version 2` ([details](/docs/help/errors#undefined_predicate)).
+Add `input arg(text, any)` under `version 2` ([details](/docs/help/errors#undefined-predicate)).
 
 ## What you learned
 

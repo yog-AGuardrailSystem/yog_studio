@@ -41,7 +41,7 @@ allow can_login(User, App):
     role(User, member)
 ```
 
-`Someone` has no value when `not` runs, so YOG refuses the policy ([details](/docs/help/errors#unbound_in_not)). Variables from the head (`User`, `App`) always have values, so `not suspended(User)` is fine anywhere in the body.
+`Someone` has no value when `not` runs, so YOG refuses the policy ([details](/docs/help/errors#unbound-in-not)). Variables from the head (`User`, `App`) always have values, so `not suspended(User)` is fine anywhere in the body.
 
 ## Try it
 
