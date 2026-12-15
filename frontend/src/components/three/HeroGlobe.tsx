@@ -361,11 +361,26 @@ function Globe({ mask, nOrb, nLogo, calm, input, host }: GlobeProps) {
       }
       const want = new Set(sel)
       for (const k of sel) if (!s.weights.has(k)) s.weights.set(k, 0)
+      // Dots count as affected above half weight. Outgoing dots ease out and incoming ones ease in, so on a long frame both
+      // could be above half at once (97+). Count the outgoing and the already-strong first; an incoming dot then waits at half
+      // weight until a slot is free, so the limit of AFFECTED holds on every frame, however slow.
+      const ease = 1 - Math.exp(-dt / 0.12)
       let shown = 0
       for (const [k, wt] of s.weights) {
-        const target = want.has(k) ? 1 : 0
-        const next = wt + (target - wt) * (1 - Math.exp(-dt / 0.12))
-        if (target === 0 && next < 0.01) { s.weights.delete(k); aff[k] = 0 } else { s.weights.set(k, next); aff[k] = next; if (next > 0.5) shown++ }
+        if (want.has(k)) continue
+        const next = wt - wt * ease
+        if (next < 0.01) { s.weights.delete(k); aff[k] = 0 } else { s.weights.set(k, next); aff[k] = next; if (next > 0.5) shown++ }
+      }
+      for (const [k, wt] of s.weights) {
+        if (!want.has(k) || wt <= 0.5) continue
+        const next = wt + (1 - wt) * ease
+        s.weights.set(k, next); aff[k] = next; shown++
+      }
+      for (const [k, wt] of s.weights) {
+        if (!want.has(k) || wt > 0.5) continue
+        let next = wt + (1 - wt) * ease
+        if (next > 0.5) { if (shown < AFFECTED) shown++; else next = 0.5 }
+        s.weights.set(k, next); aff[k] = next
       }
       if (s.weights.size || shown !== s.shown) affAttr.needsUpdate = true
       s.shown = shown
