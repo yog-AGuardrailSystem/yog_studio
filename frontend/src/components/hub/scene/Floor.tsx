@@ -2,10 +2,10 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
-import { backdrop, floorFade } from './textures'
+import { backdrop, backdropLight, floorFade, floorFadeLight } from './textures'
 
-/** The dark mirror the cabinets stand on. `mirror` false (phones, slow machines): a glossy floor without the reflection pass. */
-export function Floor({ mirror, center }: { mirror: boolean; center: THREE.Vector3 }) {
+/** The mirror the cabinets stand on (dark, or paper-white in the light theme). `mirror` false (phones, slow machines): a glossy floor without the reflection pass. */
+export function Floor({ mirror, center, light = false }: { mirror: boolean; center: THREE.Vector3; light?: boolean }) {
   const { size, gl } = useThree()
   const reflector = useMemo(() => {
     if (!mirror) return null
@@ -21,9 +21,9 @@ export function Floor({ mirror, center }: { mirror: boolean; center: THREE.Vecto
   }, [mirror, gl, size.width, size.height])
   useEffect(() => () => { reflector?.getRenderTarget().dispose(); reflector?.geometry.dispose(); (reflector?.material as THREE.Material | undefined)?.dispose() }, [reflector])
 
-  const fade = useMemo(() => new THREE.MeshBasicMaterial({ map: floorFade(), transparent: true, depthWrite: false, toneMapped: false }), [])
-  const gloss = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#020202", roughness: 0.55, metalness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.35 }), [])
-  const back = useMemo(() => new THREE.MeshBasicMaterial({ map: backdrop(), fog: false, toneMapped: false, depthWrite: false }), [])
+  const fade = useMemo(() => new THREE.MeshBasicMaterial({ map: light ? floorFadeLight() : floorFade(), transparent: true, depthWrite: false, toneMapped: false }), [light])
+  const gloss = useMemo(() => new THREE.MeshPhysicalMaterial({ color: light ? "#ece6da" : "#020202", roughness: 0.55, metalness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.35 }), [light])
+  const back = useMemo(() => new THREE.MeshBasicMaterial({ map: light ? backdropLight() : backdrop(), fog: false, toneMapped: false, depthWrite: false }), [light])
   useEffect(() => () => { fade.dispose(); gloss.dispose(); back.dispose() }, [fade, gloss, back])
 
   return (

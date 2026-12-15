@@ -20,6 +20,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject, type RefOb
 import * as THREE from 'three'
 import { fibonacciSphere, hash01, jitterPoints, logoVolume, subsetIndices, type Mask } from '../../lib/globePoints'
 import type { GlobeInput } from './globeInput'
+import { isLight } from '../../lib/theme'
 
 const RADIUS_FRAC = 0.34     // orb radius as a fraction of the smaller side of the box (the 1.3x shell then still fits)
 const SHELL_SCALE = 1.3
@@ -178,12 +179,18 @@ precision highp float;
 varying vec3 vColour;
 varying float vAlpha;
 varying float vBlur;
+uniform float uTheme;   // 0: dark page (light dots glow), 1: light page (bright = important becomes dark gold ink)
 void main() {
   float d = length(gl_PointCoord - 0.5);
   float sharp = 1.0 - smoothstep(0.25, 0.5, d);
   float soft = exp(-d * d * 18.0) * (1.0 - smoothstep(0.35, 0.5, d));
   float a = vAlpha * mix(sharp, soft, min(vBlur / 3.0, 1.0));
-  gl_FragColor = vec4(vColour * a, a);
+  vec3 c = vColour;
+  if (uTheme > 0.5) {
+    float e = clamp(dot(c, vec3(0.3, 0.5, 0.2)), 0.0, 1.0);
+    c = mix(vec3(0.86, 0.60, 0.16), vec3(0.34, 0.21, 0.02), e);
+  }
+  gl_FragColor = vec4(c * a, a);
 }
 `
 
@@ -235,7 +242,7 @@ function makeMaterial(mode: number): THREE.ShaderMaterial {
       uHit: { value: hit }, uHitDir: { value: hitDir }, uBurst: { value: new THREE.Vector4(-100, 0, 1, 1) },
       uBurstDir: { value: new THREE.Vector3(0, 0, 1) }, uBurstRot: { value: new THREE.Vector2() },
       uShade: { value: new THREE.Vector3(0.85, 0.29, 0.055) }, uLight: { value: new THREE.Vector3(1, 0.86, 0.43) },
-      uImpact: { value: new THREE.Vector3(1, 0.52, 0.16) },
+      uImpact: { value: new THREE.Vector3(1, 0.52, 0.16) }, uTheme: { value: 0 },
     },
   })
 }
@@ -409,9 +416,10 @@ function Globe({ mask, nOrb, nLogo, calm, input, host }: GlobeProps) {
     }
 
     const time = calm ? 0 : state.clock.elapsedTime
+    const theme = isLight() ? 1 : 0                                     // dark-gold ink on the white theme
     for (const m of built.mats) {
       const u = m.uniforms
-      u.uSize.value.set(w, h); u.uDpr.value = dpr; u.uTime.value = time; u.uRadiusPx.value = radiusPx
+      u.uSize.value.set(w, h); u.uDpr.value = dpr; u.uTime.value = time; u.uRadiusPx.value = radiusPx; u.uTheme.value = theme
       u.uRot.value.set(s.yaw, s.pitch); u.uPointer.value.set(i.x, i.y)
       for (const hh of u.uHit.value as THREE.Vector4[]) if (hh.x >= 0 && time - hh.x > 4) hh.x = -1     // a ripple is over: stop doing the maths
     }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { captionFor, hashFor, hubReducer, parseHash, type HubState } from '../../lib/hubModel'
-import { m, MotionToggle, useCalm } from '../../lib/motion'
+import { m, useCalm } from '../../lib/motion'
+import { ThemeToggle } from '../ThemeToggle'
 import { TOOLS, type ToolGroup } from '../../lib/tools'
 import { webglOk } from '../three/webgl'
 import './hub.css'
@@ -85,7 +86,7 @@ export function HubSection({ status }: { status: ReactNode }) {
       <nav className="hub-nav" aria-label="Site">
         <Link to="/" className="hub-nav-link hidden sm:inline">Home</Link>
         <Link to="/how-it-works" className="hub-nav-link">How it works</Link>
-        <MotionToggle />
+        <ThemeToggle />
       </nav>
 
       <div className="hub-caption" aria-live="polite" data-testid="hub-caption" data-aside={aside ? 'true' : 'false'}>

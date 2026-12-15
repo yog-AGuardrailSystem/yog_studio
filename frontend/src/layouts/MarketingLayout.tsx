@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { GlowBackground } from '../components/motion/GlowBackground'
 import { SiteFooter } from '../components/SiteFooter'
-import { MotionToggle } from '../lib/motion'
+import { ThemeToggle } from '../components/ThemeToggle'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   isActive ? 'font-semibold text-white' : 'text-slate-300 hover:text-white'
@@ -25,7 +25,7 @@ export default function MarketingLayout() {
             <NavLink to="/download" className={(s) => `hidden sm:inline ${navCls(s)}`}>
               Download
             </NavLink>
-            <MotionToggle />
+            <ThemeToggle />
             <Link to="/studio" className="btn-primary">
               Open Studio
             </Link>

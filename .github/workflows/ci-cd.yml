@@ -100,7 +100,7 @@ jobs:
       - name: Landing and how-it-works
         working-directory: e2e
         run: node landing.mjs
-      - name: Hero globe (black and gold, forms the logo, hover/click/drag, pause, fallback)
+      - name: Hero globe (black and gold, forms the logo, hover/click/drag, light theme, fallback)
         working-directory: e2e
         run: node hero.mjs
       - name: Studio hub (all tools listed, Open links, old share links)
@@ -109,10 +109,13 @@ jobs:
       - name: Studio tools (why, map, gaps, red-team, strength, templates, history, audit, replay, guard, export, scorecard)
         working-directory: e2e
         run: node tools.mjs
-      - name: Motion tour (registry target, pause control, reduced motion)
+      - name: Motion tour (registry target, always on, OS reduced motion)
         working-directory: e2e
         run: node motion.mjs
-      - name: Accessibility (axe contrast and structure)
+      - name: Theme button (moon to sun, white and gold, remembered, every header)
+        working-directory: e2e
+        run: node theme.mjs
+      - name: Accessibility (axe contrast and structure, dark and light themes)
         working-directory: e2e
         run: node axe.mjs
       - name: Agent flow (upload, rules, review, patch, device)

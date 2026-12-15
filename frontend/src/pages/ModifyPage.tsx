@@ -3,13 +3,15 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { downloadBundle, modify, type ModifyResult } from '../api/modify'
 import { EmptyState } from '../components/EmptyState'
-import { defineYogTheme, YOG_DARK } from '../components/monacoTheme'
+import { defineYogThemes } from '../components/monacoTheme'
+import { useEditorTheme } from '../lib/useEditorTheme'
 import { PageIntro } from '../components/PageIntro'
 import { Skeleton } from '../components/Skeleton'
 import { useAppState } from '../state'
 
 export default function ModifyPage() {
   const { analysis, approved } = useAppState()
+  const editorTheme = useEditorTheme()
   const [res, setRes] = useState<ModifyResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -57,7 +59,7 @@ export default function ModifyPage() {
             </ul>
           )}
           <div className="overflow-hidden rounded border border-slate-300">
-            <DiffEditor height="460px" language="python" theme={YOG_DARK} beforeMount={defineYogTheme} keepCurrentOriginalModel keepCurrentModifiedModel original={analysis.source} modified={res.patched_source}
+            <DiffEditor height="460px" language="python" theme={editorTheme} beforeMount={defineYogThemes} keepCurrentOriginalModel keepCurrentModifiedModel original={analysis.source} modified={res.patched_source}
               options={{ readOnly: true, renderSideBySide: true, minimap: { enabled: false }, automaticLayout: true, renderGutterMenu: false, renderMarginRevertIcon: false }} />
           </div>
           <div className="flex items-center gap-3">

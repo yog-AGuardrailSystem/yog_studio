@@ -14,8 +14,18 @@ import { CAB, RIGHT, cabinetPositions, fitDistance, toCamera } from './scene/lay
 import { Bloom } from './scene/Post'
 import { radialGlow } from './scene/textures'
 import { MAX_DT, damp } from './scene/util'
+import { isLight, useTheme } from '../../lib/theme'
 
 type Tier = 'high' | 'medium' | 'low'
+
+const PAPER = 0xf4efe4                                  // light theme: the room's paper colour (clear colour and fog)
+
+/** Keeps the renderer's clear colour in step with the site theme (the canvas is not re-created when it changes). */
+function SceneTheme({ light }: { light: boolean }) {
+  const { gl, invalidate } = useThree()
+  useEffect(() => { gl.setClearColor(light ? PAPER : 0x000000, 1); invalidate() }, [gl, light, invalidate])
+  return null
+}
 
 function useFontsReady(): boolean {
   const [ok, setOk] = useState(false)
@@ -86,7 +96,16 @@ function Motes({ calm, ui }: { calm: boolean; ui: UiRef }) {
   useEffect(() => () => { geo.dispose(); mat.dispose() }, [geo, mat])
   const tmp = useMemo(() => ({ center: new THREE.Vector3(), fwd: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), p: new THREE.Vector3() }), [])
 
+  const themed = useRef<boolean | null>(null)
   useFrame((_, dtRaw) => {
+    const light = isLight()                    // gold glow adds light on black; on white it is drawn as darker gold ink
+    if (themed.current !== light) {
+      themed.current = light
+      mat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending
+      mat.color.set(light ? '#b07a12' : GOLD)
+      mat.opacity = light ? 0.75 : 0.95
+      mat.needsUpdate = true
+    }
     const dt = Math.min(dtRaw, MAX_DT)
     const pos = geo.getAttribute('position') as THREE.BufferAttribute
     const arr = pos.array as Float32Array
@@ -208,18 +227,20 @@ export default function HubScene({ state, ui, hits, calm, active, small, onReady
   // a clicked card's lift-and-fly animation is timed from the moment of the click
   const enterId = state.mode === 'enter' ? state.tool : null
   const enter = useMemo(() => ({ id: enterId, at: enterId ? performance.now() : 0 }), [enterId])
+  const light = useTheme() === 'light'
 
   return (
     <Canvas frameloop={calm ? (burst ? 'always' : 'demand') : active ? 'always' : 'never'}
       dpr={tier === 'low' ? 1 : [1, 1.5]} camera={{ fov: 30, near: 0.05, far: 140, position: [6, 8, 20] }}
       gl={{ antialias: tier !== 'low', alpha: false, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => { gl.setClearColor(0x000000, 1); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}>
-      <fog attach="fog" args={['#000000', 18, 40]} />
+      onCreated={({ gl }) => { gl.setClearColor(light ? PAPER : 0x000000, 1); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}>
+      <SceneTheme light={light} />
+      <fog attach="fog" args={[light ? PAPER : 0x000000, 18, 40]} />
       <Environment />
       <ambientLight intensity={0.18} />
       <directionalLight position={[-7, 3, 1.5]} intensity={0.35} color="#fff3dc" />
       <directionalLight position={[7, 3.5, -5]} intensity={1.6} color={GOLD} />
-      <Floor mirror={tier === 'high'} center={center} />
+      <Floor mirror={tier === 'high'} center={center} light={light} />
       <Motes calm={calm} ui={ui} />
       {GROUPS.map((g, i) => (
         <Cabinet key={g.id} group={g.id} at={places[i]} state={state} ui={ui} hits={hits} calm={calm} fonts={fonts} enter={enter} />

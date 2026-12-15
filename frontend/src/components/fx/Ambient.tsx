@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { m, useCalm } from '../../lib/motion'
+import { isLight } from '../../lib/theme'
 
 /** Thin progress bar along the top edge: how far down the page you are. */
 export function ScrollRail() {
@@ -56,13 +57,15 @@ export function ParticleField() {
     function tick() {
       if (!visible) return
       ctx!.clearRect(0, 0, w, h)
+      const light = isLight()                          // pale gold on black; darker gold ink on white
+      const dot = light ? 'rgba(138,95,12,.45)' : 'rgba(255,225,160,.6)', line = light ? '138,95,12' : '245,185,66'
       for (const p of pts) { p.x = (p.x + p.vx * 16 + 1) % 1; p.y = (p.y + p.vy * 16 + 1) % 1 }
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i]
-        ctx!.fillStyle = 'rgba(255,225,160,.6)'; ctx!.beginPath(); ctx!.arc(a.x * w, a.y * h, 1.6, 0, 7); ctx!.fill()
+        ctx!.fillStyle = dot; ctx!.beginPath(); ctx!.arc(a.x * w, a.y * h, 1.6, 0, 7); ctx!.fill()
         for (let j = i + 1; j < pts.length; j++) {
           const b = pts[j], d = Math.hypot((a.x - b.x) * w, (a.y - b.y) * h)
-          if (d < 130) { ctx!.strokeStyle = `rgba(245,185,66,${0.16 * (1 - d / 130)})`; ctx!.beginPath(); ctx!.moveTo(a.x * w, a.y * h); ctx!.lineTo(b.x * w, b.y * h); ctx!.stroke() }
+          if (d < 130) { ctx!.strokeStyle = `rgba(${line},${0.16 * (1 - d / 130)})`; ctx!.beginPath(); ctx!.moveTo(a.x * w, a.y * h); ctx!.lineTo(b.x * w, b.y * h); ctx!.stroke() }
         }
       }
       raf = requestAnimationFrame(tick)

@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { Stepper } from '../components/Stepper'
 import { StatusBar } from '../components/StatusBar'
-import { MotionToggle } from '../lib/motion'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { useAppState } from '../state'
 
 export default function StudioLayout() {
@@ -29,7 +29,7 @@ export default function StudioLayout() {
           </Link>
           <Stepper />
           <div className="ml-auto flex items-center gap-4 text-sm">
-            <MotionToggle />
+            <ThemeToggle />
             <NavLink to="/studio" end className="text-slate-600 hover:text-slate-900" title="Back to the list of Studio tools" data-testid="all-tools">
               All tools
             </NavLink>

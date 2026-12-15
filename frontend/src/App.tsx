@@ -49,7 +49,7 @@ export default function App() {
         <Route path="/download" element={<Suspense fallback={<div className="min-h-screen" />}><DownloadPage /></Suspense>} />
       </Route>
       <Route element={<HubLayout />}>
-        <Route path="/studio" element={<Suspense fallback={<div className="min-h-screen bg-black" />}><StudioHubPage /></Suspense>} />
+        <Route path="/studio" element={<Suspense fallback={<div className="mkt min-h-screen" />}><StudioHubPage /></Suspense>} />
       </Route>
       <Route element={<StudioLayout />}>
         <Route path="/studio/workbench" element={<WorkbenchPage />} />

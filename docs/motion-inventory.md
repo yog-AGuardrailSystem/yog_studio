@@ -13,10 +13,14 @@ count grows with the program on screen (one id per token, per AST node, per test
 | kinds (families) of behaviour | ~12 | 40+ (table) |
 
 ## Controls and fallbacks (apply to everything)
-- **Pause / resume**: header button on every page (`motion-toggle`). Sets `html[data-motion=paused]`; CSS animation and
-  transitions stop, Motion (framer) runs with `reducedMotion="always"`, canvas/rAF effects do not start. Remembered in
-  localStorage.
-- **OS "reduce motion"**: same effect, automatically. Content that animates in is shown in its final state.
+- **Always on**: there is no in-app pause button (removed 16 Dec 2026, owner's decision; decision 52). The header slot now
+  holds the theme button (moon / sun, `theme-toggle`), whose switch is itself a motion moment: the icon morphs, gold sparks
+  burst, and the new theme spreads over the page as a growing circle (View Transitions).
+- **OS "reduce motion"** (the visitor's own accessibility setting): the only thing that calms motion. CSS animation and
+  transitions stop, Motion (framer) runs with `reducedMotion="user"`, canvas/rAF effects do not start, and the theme
+  switches instantly. Content that animates in is shown in its final state.
+- **Themes**: every effect works in both themes. On the white theme, glows that add light (globe dots, hub motes, the
+  particle field) are drawn as dark-gold ink instead, because adding light to white shows nothing.
 - **WebGL**: at most two live contexts on a page: the hero globe (stops drawing off-screen or in a hidden tab) and the decision gate (mounted only when its section is near the viewport); everything else is DOM, SVG, CSS or one 2D canvas.
 - Off-screen work stops: the particle field pauses with an IntersectionObserver; scenes start when scrolled into view.
 

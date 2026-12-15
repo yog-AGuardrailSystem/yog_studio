@@ -45,6 +45,13 @@ export const floorFade = () => cached('floorFade', () => canvasTexture(256, 256,
   g.fillStyle = r; g.fillRect(0, 0, 256, 256)
 }, true))   // sRGB: the greys are meant as seen, not as linear light
 
+/** Light theme: the same overlay as paper, so the mirror (dark reflections of the cabinets) shows only near them. */
+export const floorFadeLight = () => cached('floorFadeLight', () => canvasTexture(256, 256, (g) => {
+  const r = g.createRadialGradient(128, 128, 10, 128, 128, 128)
+  r.addColorStop(0, 'rgba(255,253,248,0.5)'); r.addColorStop(0.35, 'rgba(250,247,240,0.8)'); r.addColorStop(0.7, 'rgba(246,242,234,0.95)'); r.addColorStop(1, 'rgba(244,239,228,1)')
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256)
+}, true))
+
 /** The smoked-glass inside of the lid: a faint vertical sheen. */
 export const lidGlass = () => cached('lidGlass', () => canvasTexture(64, 256, (g) => {
   const v = g.createLinearGradient(0, 0, 0, 256)
@@ -56,6 +63,13 @@ export const lidGlass = () => cached('lidGlass', () => canvasTexture(64, 256, (g
 export const backdrop = () => cached('backdrop', () => canvasTexture(256, 256, (g) => {
   const r = g.createRadialGradient(128, 150, 0, 128, 150, 140)
   r.addColorStop(0, '#211e18'); r.addColorStop(0.45, '#0d0c0a'); r.addColorStop(1, '#000000')
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256)
+}))
+
+/** Light theme backdrop: a warm white glow behind the cabinets fading to the paper colour of the page. */
+export const backdropLight = () => cached('backdropLight', () => canvasTexture(256, 256, (g) => {
+  const r = g.createRadialGradient(128, 150, 0, 128, 150, 140)
+  r.addColorStop(0, '#fffdf8'); r.addColorStop(0.45, '#f8f4ec'); r.addColorStop(1, '#f4efe4')
   g.fillStyle = r; g.fillRect(0, 0, 256, 256)
 }))
 
