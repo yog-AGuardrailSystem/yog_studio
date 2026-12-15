@@ -16,6 +16,7 @@ import WorkbenchPage from './pages/WorkbenchPage'
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const HowItWorksPage = lazy(() => import('./pages/HowItWorksPage'))
 const DownloadPage = lazy(() => import('./pages/DownloadPage'))
+const DocsPage = lazy(() => import('./pages/DocsPage'))
 const StudioHubPage = lazy(() => import('./pages/StudioHubPage'))
 
 // Each Studio tool is its own chunk: opening the workbench never downloads the Red-Team page.
@@ -47,6 +48,8 @@ export default function App() {
         <Route path="/" element={<Suspense fallback={<div className="min-h-screen" />}><LandingPage /></Suspense>} />
         <Route path="/how-it-works" element={<Suspense fallback={<div className="min-h-screen" />}><HowItWorksPage /></Suspense>} />
         <Route path="/download" element={<Suspense fallback={<div className="min-h-screen" />}><DownloadPage /></Suspense>} />
+        <Route path="/docs" element={<Suspense fallback={<div className="min-h-screen" />}><DocsPage /></Suspense>} />
+        <Route path="/docs/:section/:page" element={<Suspense fallback={<div className="min-h-screen" />}><DocsPage /></Suspense>} />
       </Route>
       <Route element={<HubLayout />}>
         <Route path="/studio" element={<Suspense fallback={<div className="mkt min-h-screen" />}><StudioHubPage /></Suspense>} />
