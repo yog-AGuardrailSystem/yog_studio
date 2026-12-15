@@ -2,6 +2,9 @@
 
 `yogc` is the YOG engine as a single program. It has no dependencies and needs no internet connection. Get it from the [Download page](/download), then follow the steps for your system.
 
+> [!NOTE]
+> The macOS builds and the version-numbered file names described below are being added to the Download page. Until then it lists the Windows and Linux builds, named without the version (for example `yog-linux-x64.tar.gz`).
+
 All downloads are built from the same engine commit that YOG Studio runs, and each file has a SHA-256 checksum on the Download page.
 
 ## Windows

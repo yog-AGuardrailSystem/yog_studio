@@ -347,7 +347,7 @@ allow can_x(U, R):
     under(P)
 ```
 
-**Fix:** `under`, `matches`, `glob`, `starts_with`, `ends_with`, `contains` and `cidr` take two arguments; `in` takes a value plus at least one candidate. See [built-ins](/docs/language/built-ins).
+**Fix:** `under`, `matches`, `glob`, `starts_with`, `ends_with`, `contains` and `cidr` take two arguments; `in` takes a value plus at least one candidate. See [built-ins](/docs/learn/built-ins).
 
 ### `obligation_not_allowed`
 
