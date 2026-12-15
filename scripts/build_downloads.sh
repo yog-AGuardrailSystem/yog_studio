@@ -15,7 +15,7 @@ C="$ROOT/engine/c_front"
 PKG="$ROOT/packaging"
 COMMIT=$(sed -n 's/^commit:[[:space:]]*\([0-9a-f]\{7\}\).*/\1/p' "$C/VERSION")
 [ -n "$COMMIT" ] || { echo "no commit in $C/VERSION" >&2; exit 1; }
-SRCS="$(tr '\n' ' ' < "$C/SOURCES") tools/yogc.c"      # engine/c_front/SOURCES: the one list of library files
+SRCS="$(tr -d '\r' < "$C/SOURCES" | tr '\n' ' ') tools/yogc.c"      # engine/c_front/SOURCES: the one list of library files
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT"
@@ -28,7 +28,10 @@ crlf() { sed 's/\r$//; s/$/\r/' "$1"; }                   # Windows text files
 readme() { sed "s/@COMMIT@/$COMMIT/" "$PKG/common/README.txt"; }
 
 # ---- compile (static, stripped); the sources are only read
-( cd "$C" && x86_64-w64-mingw32-gcc -std=c11 -O2 -static -s -I src -I include $SRCS -o "$WIN/yogc.exe" )
+# Windows: bookworm's mingw-w64 targets msvcrt, which lacks C11 timespec_get/TIME_UTC; a packaging shim supplies them.
+COMPAT="$PKG/windows/compat"
+( cd "$C" && x86_64-w64-mingw32-gcc -std=c11 -O2 -static -s -I src -I include -include "$COMPAT/yog_time_compat.h" \
+    $SRCS "$COMPAT/yog_time_compat.c" -o "$WIN/yogc.exe" )
 ( cd "$C" && gcc -std=c11 -O2 -static -s -I src -I include $SRCS -o "$LIN/yogc" )
 
 # ---- sanity: the Linux build decides the sample policy correctly; the Windows build is a PE executable

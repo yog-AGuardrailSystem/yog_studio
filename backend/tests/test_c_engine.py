@@ -1,10 +1,12 @@
 """CEngineAdapter over the real `yogc` (engine/c_front, pinned commit). Skipped without a C compiler unless
 YOG_REQUIRE_C=1, which makes a missing C engine a failure (CI sets it)."""
 import os
+import re
 import stat
 
 import pytest
 
+from app.core.config import REPO_ROOT
 from app.engine import c_engine
 from app.engine.adapter import EngineError
 from app.engine.c_engine import CEngineAdapter, CEngineUnavailable, canonical_context
@@ -260,7 +262,8 @@ def test_c_ir_endpoint_shows_the_clause_table_and_errors_with_position():
     bad = cl.post("/compile/c-ir", json={"source": "allow x(:"}).json()
     assert not bad["ok"] and bad["line"] == 1 and bad["column"] and bad["error"]
     info = cl.get("/info").json()
-    assert info["c_ir"] is True and info["engine_commit"] == "200e481"
+    pinned = re.search(r"^commit:\s*([0-9a-f]{7})", (REPO_ROOT / "engine" / "c_front" / "VERSION").read_text(), re.M).group(1)
+    assert info["c_ir"] is True and info["engine_commit"] == pinned     # follows the vendored engine pin
 
 
 def test_c_ir_unavailable_is_reported_not_raised(monkeypatch):
