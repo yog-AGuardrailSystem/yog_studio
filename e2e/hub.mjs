@@ -122,7 +122,8 @@ const scrambleOf = async (p, locator, original) => {
   await p.mouse.move(5, 5)
   await locator.hover()
   const during = await p.waitForFunction(([sel, txt]) => { const el = document.querySelector(sel); return el && el.textContent.trim() !== txt }, [await locator.evaluate((e) => { e.setAttribute('data-probe', '1'); return '[data-probe="1"]' }), original], { timeout: 2000, polling: 10 }).then(() => true).catch(() => false)
-  await p.waitForTimeout(900)
+  // wait for it to settle (a busy CI runner can take well over a second for a long label), then read the text
+  await p.waitForFunction(([sel, txt]) => document.querySelector(sel)?.textContent.trim() === txt, ['[data-probe="1"]', original], { timeout: 5000, polling: 50 }).catch(() => {})
   const after = (await locator.textContent()).trim()
   await locator.evaluate((e) => e.removeAttribute('data-probe'))
   return { during, after }
