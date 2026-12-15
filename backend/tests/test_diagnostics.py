@@ -35,6 +35,19 @@ def diag(source: str):
     (OK_BASE + "allow can_x(U, R):\n    Z > 3\n", "unbound_in_comparison", 3),
     (OK_BASE + "allow can_x(U, R):\n    rol(U, admin)\n", "undefined_predicate", 3),
     ("fact b(1)\nrule a(X):\n    c(X)\nrule c(X):\n    a(X)\n", "rule_cycle", None),
+    # language v2 (YOG 1.0)
+    ("fact a(b)\nversion 2\n", "version_not_first", 2),
+    ("version 3\nfact a(b)\n", "unsupported_version", 1),
+    ("version 2\ninput arg(text, float)\n", "unknown_input_type", 2),
+    ("version 2\ninput arg(text, any)\ninput arg(text, any)\n", "duplicate_input", 3),
+    ("version 2\ninput arg(text, any)\nfact arg(a, b)\n", "input_role_conflict", None),
+    ("fact matches(a, b)\n", "builtin_redefined", None),
+    ('version 2\nallow can_x(U, R):\n    matches(P, "a")\n', "unbound_in_builtin", 2),
+    ('version 2\nallow can_x(U, R):\n    matches(U, "a", "b")\n', "builtin_arity", None),
+    ("version 2\ndeny can_x(U, R):\n    U == a\n    obligation audit(U)\n", "obligation_not_allowed", 4),
+    ("version 2\nallow can_x(U, R):\n    U == a\n    obligation audit(Z)\n", "unbound_in_obligation", 4),
+    ('version 2\ninput age(int)\nallow can_x(U, R):\n    age("old")\n', "input_type_mismatch", 3),
+    ("version 2\nfact f(true)\nallow can_x(U, R):\n    f(B)\n    B < true\n", "bool_comparison", None),
 ])
 def test_every_engine_error_has_a_code_and_a_hint(source, code, line):
     d = diag(source)

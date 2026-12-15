@@ -29,6 +29,6 @@ text from users or from a model.
 This build is not code-signed, so Windows may show "unknown publisher". On PCs with Smart App Control enforced Windows
 blocks unsigned programs; use the Linux build (also under WSL) or build from source:
 
-    cc -std=c11 -O2 -I src -I include src/lexer/lexer.c src/parser/*.c src/sema/*.c src/ir/*.c src/vm/*.c src/api/yog.c tools/yogc.c -o yogc
+    cc -std=c11 -O2 -I src -I include $(cat SOURCES) tools/yogc.c -o yogc        (SOURCES lists the engine files)
 
-License: MIT (see LICENSE.txt). Source: https://github.com/yog-AGuardrailSystem/yog_engine
+License: Apache-2.0 (see LICENSE.txt and NOTICE.txt). Source: https://github.com/yog-AGuardrailSystem/yog_engine

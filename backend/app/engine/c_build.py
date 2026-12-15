@@ -18,11 +18,27 @@ OUT_DIR = DATA_DIR / "c_front"
 BUILD_TIMEOUT_S = 120
 
 _LEXER = ["src/lexer/lexer.c"]
-_CORE = _LEXER + ["src/parser/*.c", "src/sema/*.c", "src/ir/*.c", "src/vm/*.c", "src/api/yog.c"]
-TOOLS: dict[str, tuple[list[str], str]] = {      # name -> (sources, env var that overrides the build)
+
+
+def library_sources() -> list[str]:
+    """The engine library's .c files, from engine/c_front/SOURCES (written when vendoring; also read by the Dockerfile
+    and scripts/build_downloads.sh), so the three builds can never disagree about which files make the engine."""
+    try:
+        lines = (C_FRONT / "SOURCES").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    return [ln.strip() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")]
+
+
+TOOLS: dict[str, tuple[list[str] | None, str]] = {   # name -> (sources; None = library + tool, env var override)
     "lexdump": (_LEXER + ["tools/lexdump.c"], "YOG_LEXDUMP"),
-    "yogc": (_CORE + ["tools/yogc.c"], "YOG_YOGC"),
+    "yogc": (None, "YOG_YOGC"),
 }
+
+
+def tool_sources(name: str) -> list[str]:
+    sources, _ = TOOLS[name]
+    return sources if sources is not None else [*library_sources(), f"tools/{name}.c"]
 
 
 def _compiler() -> str | None:
@@ -57,7 +73,7 @@ def _sources(patterns: list[str]) -> list[str]:
 
 
 def find_tool(name: str, build: bool = True) -> Path | None:
-    sources, env_var = TOOLS[name]
+    sources, env_var = tool_sources(name), TOOLS[name][1]
     env = os.environ.get(env_var)
     if env:
         return Path(env) if Path(env).is_file() else None

@@ -122,9 +122,20 @@ def test_run_c_lexer_without_a_binary_says_so(monkeypatch):
 def test_vendored_c_front_is_pinned_and_licensed():
     base = c_lexer.C_FRONT
     assert (base / "VERSION").read_text().count("commit:") == 1
-    assert "MIT" in (base / "LICENSE").read_text()
-    for f in ("src/lexer/lexer.c", "src/lexer/lexer.h", "src/lexer/token.h", "tools/lexdump.c"):
+    assert "Apache License" in (base / "LICENSE").read_text()          # YOG 1.0 is Apache-2.0 (was MIT before 1.0)
+    assert (base / "NOTICE").is_file()                                 # Apache-2.0 requires shipping the NOTICE
+    for f in ("src/lexer/lexer.c", "src/lexer/lexer.h", "src/lexer/token.h", "tools/lexdump.c", "tools/yogc.c",
+              "SOURCES"):
         assert (base / f).is_file(), f
+
+
+def test_sources_list_names_every_engine_file_and_nothing_else():
+    """engine/c_front/SOURCES is the one list the Dockerfile, the downloads build and c_build.py compile from."""
+    from app.engine.c_build import library_sources
+    listed = library_sources()
+    actual = sorted(str(p.relative_to(c_lexer.C_FRONT)).replace("\\", "/")
+                    for p in (c_lexer.C_FRONT / "src").rglob("*.c") if p.name != "wasm.c")
+    assert sorted(listed) == actual
 
 
 def test_kind_map_covers_every_token_the_c_lexer_defines():

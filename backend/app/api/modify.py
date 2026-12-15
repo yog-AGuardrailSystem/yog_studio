@@ -7,7 +7,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app.api.policies import get_store
-from app.core.config import ENGINE_PATH
+from app.core.config import ENGINE_LICENSE_FILES, ENGINE_PATH
 from app.core.pyast import SourceError
 from app.modify.modifier import ModifyError, ModifyResult, modify
 from app.policies.store import PolicyStore
@@ -54,6 +54,8 @@ def bundle(req: BundleRequest, store: PolicyStore = Depends(get_store)) -> Respo
         z.writestr(req.filename, res.patched_source)
         z.writestr("yog_runtime.py", RUNTIME_PATH.read_text(encoding="utf-8"))
         z.writestr("yog.py", ENGINE_PATH.read_text(encoding="utf-8"))
+        for name, path in ENGINE_LICENSE_FILES.items():
+            z.writestr(name, path.read_text(encoding="utf-8"))
         z.writestr("policy.yog", rec.yog_source)
         z.writestr("README.txt", "Run your agent from this folder. Set YOG_NOW=\"3,sat\" to pin the clock when testing.\n"
                                  "Denied calls raise yog_runtime.YogDenied.\n")

@@ -28,11 +28,15 @@ KIND_MAP = {
     "EOF": "EOF", "NEWLINE": "NEWLINE", "INDENT": "INDENT", "DEDENT": "DEDENT",
     "IDENT": "IDENT", "VAR": "VAR", "WILDCARD": "WILD", "STRING": "STR", "INT": "INT",
     "FACT": "KW", "RULE": "KW", "ALLOW": "KW", "DENY": "KW", "QUERY": "KW", "NOT": "KW",
+    "REQUIRE_APPROVAL": "KW", "OBLIGATION": "KW", "INPUT": "KW", "VERSION": "KW",      # YOG 1.0 (language v2)
+    "TRUE": "BOOL", "FALSE": "BOOL",
     "LPAREN": "(", "RPAREN": ")", "COMMA": ",", "COLON": ":",
     "EQ": "OP", "NEQ": "OP", "LT": "OP", "LTE": "OP", "GT": "OP", "GTE": "OP",
 }
 OP_TEXT = {"EQ": "==", "NEQ": "!=", "LT": "<", "LTE": "<=", "GT": ">", "GTE": ">="}
-KW_TEXT = {"FACT": "fact", "RULE": "rule", "ALLOW": "allow", "DENY": "deny", "QUERY": "query", "NOT": "not"}
+KW_TEXT = {"FACT": "fact", "RULE": "rule", "ALLOW": "allow", "DENY": "deny", "QUERY": "query", "NOT": "not",
+           "REQUIRE_APPROVAL": "require_approval", "OBLIGATION": "obligation", "INPUT": "input", "VERSION": "version"}
+BOOL_VALUE = {"TRUE": True, "FALSE": False}
 
 # Documented, intentional differences (so a mismatch list only ever contains surprises).
 KNOWN_DIFFERENCES = [
@@ -49,7 +53,7 @@ _LINE = re.compile(r"^(\d+):(\d+) (\S+)(?: (.*))?$")
 class CToken(BaseModel):
     kind: str                       # reference-style kind, e.g. KW, IDENT, OP
     c_type: str                     # the C lexer's own name, e.g. FACT, LTE
-    value: str | int | None = None
+    value: bool | str | int | None = None
     line: int
     column: int
 
@@ -87,9 +91,11 @@ def parse_dump(text: str) -> list[CToken]:
         line, col, ctype, rest = int(m.group(1)), int(m.group(2)), m.group(3), m.group(4)
         kind = KIND_MAP.get(ctype, ctype)
         if ctype in OP_TEXT:
-            value: str | int | None = OP_TEXT[ctype]
+            value: bool | str | int | None = OP_TEXT[ctype]
         elif ctype in KW_TEXT:
             value = KW_TEXT[ctype]
+        elif ctype in BOOL_VALUE:
+            value = BOOL_VALUE[ctype]
         elif ctype == "INT":
             value = int(rest) if rest is not None else None
         elif ctype in ("IDENT", "VAR", "STRING"):

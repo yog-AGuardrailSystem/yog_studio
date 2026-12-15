@@ -3,7 +3,7 @@
 The engine only raises `YogError("line 7: expected :, got 'NEWLINE'")`-style text. We keep that text verbatim in
 `Diagnostic.message` (so nothing is hidden) and add a stable `code`, a plain-English `hint`, and, where we can
 be certain, a "did you mean" suggestion or a machine-applicable `fix`. The mapping is pattern based and covered by
-tests/test_diagnostics.py against every message `engine/yog.py` can raise.
+tests/test_diagnostics.py against every compile-time message `engine/yog_ref.py` can raise.
 """
 import difflib
 import re
@@ -12,6 +12,10 @@ from app.engine.adapter import Diagnostic
 
 _LINE = re.compile(r"^line (\d+):\s*(.*)$", re.S)
 
+
+# Built-in predicates of language v2 -> how many arguments they take (engine/yog_ref.py BUILTINS).
+_BUILTINS = {"in": "2 or more", "matches": "2", "glob": "2", "under": "2", "starts_with": "2",
+             "ends_with": "2", "contains": "2", "cidr": "2"}
 
 _C_PREFIX = re.compile(r"^Lexical error:\s*")
 _C_EXPECTED = re.compile(r"^Expected (.+?),? found (\S+)$")
@@ -202,7 +206,54 @@ def classify(message: str, known: dict[tuple[str, int], str] | None = None,
         return d("unbound_in_comparison",
                  f"A comparison can only use variables that an earlier condition has bound ({m.group(1)}). "
                  "Put the line that binds them above the comparison.")
+    # Language v2 (YOG 1.0). Both engines use this wording.
+    if body.startswith("version must be the first statement"):
+        return d("version_not_first", "`version 2` has to be the very first statement of the policy, above every "
+                                      "fact, input and rule. Comments and blank lines may come before it.")
+    m = re.match(r"policy requires language version (\d+); this engine supports (\d+) to (\d+)", body)
+    if m:
+        return d("unsupported_version", f"This engine understands language versions {m.group(2)} to {m.group(3)}. "
+                                        f"Write `version {m.group(3)}`, or leave the line out for version 1.")
+    if body.startswith("unknown input type"):
+        return d("unknown_input_type", "Each argument of an input is declared with one of four types: text, int, "
+                                       "bool or any. For example `input arg(text, any)`.")
+    m = re.match(r"input (\S+?)/(\d+) is declared twice", body)
+    if m:
+        return d("duplicate_input", f"{m.group(1)}/{m.group(2)} is already declared as an input. Remove the "
+                                    "second declaration.")
+    m = re.match(r"(?:predicate )?(\S+?)/(\d+) is an input \(supplied with each request\) and cannot also be a (\w+)",
+                 body)
+    if m:
+        return d("input_role_conflict",
+                 f"{m.group(1)}/{m.group(2)} is declared as an input, so its values arrive with each request. It "
+                 f"cannot also be a {m.group(3)}. Rename one of them, or drop the input declaration.")
+    m = re.match(r"(\S+?)/(\d+) is a built-in predicate and cannot be redefined", body)
+    if m:
+        return d("builtin_redefined", f"{m.group(1)} is one of YOG's built-ins (in, matches, glob, under, "
+                                      "starts_with, ends_with, contains, cidr). Pick another name for your "
+                                      "fact, rule or decision.")
+    m = re.match(r"variable (\S+) is not bound before built-in (\S+)", body)
+    if m:
+        return d("unbound_in_builtin", f"Built-ins such as {m.group(2)} only test values; they never produce "
+                                       f"them. Bind {m.group(1)} with an earlier condition first.")
+    if body.startswith("obligation is only allowed in"):
+        return d("obligation_not_allowed", "An obligation is something the caller must do when an action goes "
+                                           "ahead, so it only makes sense in allow and require_approval "
+                                           "clauses, never in deny or rule.")
+    m = re.match(r"variable (\S+) is not bound by the clause body, so it cannot be used in an obligation", body)
+    if m:
+        return d("unbound_in_obligation", f"Every variable in an obligation must get its value from the "
+                                          f"conditions of the clause. Add a condition that binds {m.group(1)}.")
+    if body.startswith("booleans can only be compared with"):
+        return d("bool_comparison", "true and false have no order. Use == or != with them, never < or >.")
+    m = re.match(r"argument (\d+) of input (\S+?)/(\d+) must be (\w+)", body)
+    if m:
+        return d("input_type_mismatch", f"The input declaration says argument {m.group(1)} of {m.group(2)} is "
+                                        f"{m.group(4)}, but a value of another type is used here.")
     m = re.match(r"(\S+?)/(\d+) is not defined by any fact or rule", body)
+    if m and m.group(1) in _BUILTINS:
+        return d("builtin_arity", f"{m.group(1)} is a built-in that takes {_BUILTINS[m.group(1)]} arguments, "
+                                  f"not {m.group(2)}.")
     if m:
         name, arity = m.group(1), int(m.group(2))
         near = _closest(name, arity, known)

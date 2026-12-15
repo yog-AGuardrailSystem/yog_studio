@@ -1,5 +1,5 @@
 ; Windows installer for yogc (the YOG policy compiler). Built on Linux with makensis by scripts/build_downloads.sh:
-;   makensis -DVERSION=<engine commit> -DSRC=<folder with yogc.exe, README.txt, LICENSE.txt, policy.yog> -DOUTFILE=<setup.exe> yog.nsi
+;   makensis -DVERSION=<engine commit> -DSRC=<folder with yogc.exe, README.txt, LICENSE.txt, NOTICE.txt, policy.yog> -DOUTFILE=<setup.exe> yog.nsi
 ; Per-user install (no administrator rights): %LOCALAPPDATA%\Programs\YOG, added to the user's PATH, with a Start-menu
 ; folder and an entry in "Installed apps". The uninstaller removes all of it, including the PATH entry.
 Unicode true
@@ -55,6 +55,7 @@ Section "yogc" SecMain
   File "${SRC}\yogc.exe"
   File "${SRC}\README.txt"
   File "${SRC}\LICENSE.txt"
+  File "${SRC}\NOTICE.txt"
   SetOutPath "$INSTDIR\examples"
   File "${SRC}\policy.yog"
   WriteUninstaller "$INSTDIR\uninstall.exe"
@@ -122,6 +123,7 @@ Section "Uninstall"
   Delete "$INSTDIR\yogc.exe"
   Delete "$INSTDIR\README.txt"
   Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\NOTICE.txt"
   Delete "$INSTDIR\examples\policy.yog"
   RMDir "$INSTDIR\examples"
   Delete "$INSTDIR\uninstall.exe"

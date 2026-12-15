@@ -10,7 +10,7 @@ from types import ModuleType
 
 from app.core.config import ENGINE_PATH
 from app.engine.adapter import (AskResult, CheckResult, ClauseWhy, CompileInfo, EngineAdapter, EngineError,
-                                PredicateInfo, QuerySpec, TokenInfo, WhyResult, WhyStep)
+                                PredicateInfo, QuerySpec, TokenInfo, WhyResult, WhyStep, fold_approval)
 from app.engine.diagnostics import classify
 
 
@@ -34,6 +34,8 @@ def _term_json(yog, t) -> dict:
 
 
 def _goal_json(yog, g) -> dict:
+    if isinstance(g, yog.Obl):                       # `obligation audit(X)`: an annotation, never a condition
+        return {"type": "obligation", "atom": _goal_json(yog, g.goal)}
     if isinstance(g, yog.Neg):
         return {"type": "not", "atom": _goal_json(yog, g.goal)}
     if isinstance(g, yog.Cmp):
@@ -54,6 +56,8 @@ def _atom_ast(yog, a) -> dict:
 
 
 def _goal_ast(yog, g) -> dict:
+    if isinstance(g, yog.Obl):
+        return {"type": "obligation", "atom": _atom_ast(yog, g.goal), "line": g.line}
     if isinstance(g, yog.Neg):
         return {"type": "not", "atom": _atom_ast(yog, g.goal)}
     if isinstance(g, yog.Cmp):
@@ -64,6 +68,9 @@ def _goal_ast(yog, g) -> dict:
 
 def _program_ast(yog, prog) -> dict:
     return {
+        "version": getattr(prog, "version", 1),
+        "inputs": [{"pred": k[0], "types": list(types), "line": line}
+                   for k, (types, line) in getattr(prog, "inputs", {}).items()],
         "facts": [_atom_ast(yog, f) for f in prog.facts],
         "clauses": [{"kind": c.kind, "head": _atom_ast(yog, c.head),
                      "body": [_goal_ast(yog, g) for g in c.body], "line": c.line} for c in prog.clauses],
@@ -79,6 +86,8 @@ def _predicates(prog) -> list[PredicateInfo]:
             out[key].clauses += 1
         else:
             out[key] = PredicateInfo(name=atom.pred, arity=len(atom.args), role=role, clauses=1, line=atom.line or None)
+    for (name, arity), (_types, line) in getattr(prog, "inputs", {}).items():
+        out[(name, arity, "input")] = PredicateInfo(name=name, arity=arity, role="input", clauses=0, line=line or None)
     for f in prog.facts:
         add(f, "fact")
     for c in prog.clauses:
@@ -186,16 +195,19 @@ class PythonPrototypeAdapter(EngineAdapter):
         atoms = self._context_atoms(context or [])
         try:
             raw = engine.check(actor, action, resource, atoms)
-        except TypeError as e:
-            # Engine bug (docs/engine_issues.md #7): ordering comparison between an int and a name crashes.
-            # A guardrail must fail closed, so report DENY rather than propagate a 500.
+        except self.yog.YogError as e:
+            # An evaluation error (YOG 1.0 reports comparing text with a number, an unbound built-in argument or a
+            # context fact of the wrong declared type this way). The contract: callers treat it as DENY.
+            return CheckResult(decision="DENY", trace=[], reason=f"engine error, failing closed: {e}")
+        except TypeError as e:                      # defensive: older reference versions crashed here (issue #7)
             return CheckResult(decision="DENY", trace=[],
                                reason=f"engine error, failing closed: comparison between incompatible types ({e})")
         except EvaluationLimit:
             return CheckResult(decision="DENY", trace=[], reason=LIMIT_REASON)
         except RecursionError:                      # a very long clause body: fail closed, never a 500 or an ALLOW
             return CheckResult(decision="DENY", trace=[], reason="engine error, failing closed: the policy is nested too deeply")
-        return CheckResult(decision=raw["decision"], reason=raw["reason"], trace=list(raw["trace"]))
+        decision, reason = fold_approval(raw["decision"], raw["reason"])
+        return CheckResult(decision=decision, reason=reason, trace=list(raw["trace"]))
 
     # -- why: the proof behind a decision ---------------------------------------
     def _render(self, goal, s) -> str:
@@ -207,6 +219,8 @@ class PythonPrototypeAdapter(EngineAdapter):
             return f"{one(goal.lhs)} {goal.op} {one(goal.rhs)}"
         if isinstance(goal, yog.Neg):
             return f"not {yog.fmt(goal.goal, s)}"
+        if isinstance(goal, yog.Obl):
+            return f"obligation {yog.fmt(goal.goal, s)}"
         return yog.fmt(goal, s)
 
     def _prove(self, engine, goals: list, s: dict):
@@ -251,7 +265,7 @@ class PythonPrototypeAdapter(EngineAdapter):
                                  context=ctx_text)
             out: list[ClauseWhy] = []
             try:
-                for kind in ("deny", "allow"):
+                for kind in ("deny", "require_approval", "allow"):       # the engine's precedence order
                     for clause in [c for c in engine.decisions[goal.key] if c.kind == kind]:
                         c = engine.rename(clause)
                         s0 = engine.unify_atom(goal, c.head, {})
@@ -275,7 +289,11 @@ class PythonPrototypeAdapter(EngineAdapter):
                                 steps.append(WhyStep(text=self._render(g, s_at), ok=None, note="not reached"))
                         out.append(ClauseWhy(kind=kind, line=clause.line, head=repr(clause.head),
                                              status="failed", steps=steps, failed_at=depth))
-            except TypeError as e:                            # engine issue #7: fail closed
+            except yog.YogError as e:                         # an evaluation error: fail closed
+                return WhyResult(decision="DENY", error=True, clauses=out, context=ctx_text,
+                                 reason=f"engine error, failing closed: {e}",
+                                 verdict=f"DENY: the engine hit an evaluation error ({e}), so it failed closed.")
+            except TypeError as e:                            # defensive (older reference versions, issue #7)
                 return WhyResult(decision="DENY", error=True, clauses=out, context=ctx_text,
                                  reason=f"engine error, failing closed: comparison between incompatible types ({e})",
                                  verdict="DENY: the engine hit an error comparing a number with a name, so it failed closed.")
@@ -283,12 +301,19 @@ class PythonPrototypeAdapter(EngineAdapter):
                 return WhyResult(decision="DENY", error=True, clauses=out, context=ctx_text, reason=LIMIT_REASON,
                                  verdict="DENY: this policy needs more work than one decision is allowed, so it failed closed.")
             deny = next((c for c in out if c.kind == "deny" and c.status == "matched"), None)
+            approval = next((c for c in out if c.kind == "require_approval" and c.status == "matched"), None)
             allow = next((c for c in out if c.kind == "allow" and c.status == "matched"), None)
             if deny:
                 extra = f" An allow rule at line {allow.line} also matched, but DENY beats ALLOW." if allow else ""
                 return WhyResult(decision="DENY", winner_line=deny.line, clauses=out, context=ctx_text,
                                  reason=f"deny clause at line {deny.line} matched",
                                  verdict=f"DENY: the deny rule at line {deny.line} matched.{extra}")
+            if approval:
+                _, reason = fold_approval("REQUIRE_APPROVAL", f"require_approval clause at line {approval.line} matched")
+                return WhyResult(decision="DENY", winner_line=approval.line, clauses=out, context=ctx_text,
+                                 reason=reason,
+                                 verdict=(f"Needs approval: the require_approval rule at line {approval.line} matched, "
+                                          "which beats any allow rule. Without an approval it is not allowed."))
             if allow:
                 return WhyResult(decision="ALLOW", winner_line=allow.line, clauses=out, context=ctx_text,
                                  reason=f"allow clause at line {allow.line} matched",
@@ -377,7 +402,7 @@ class PythonPrototypeAdapter(EngineAdapter):
                                else yog.Const(t["const"]) for i, t in enumerate(terms)])
         try:
             ok, sols, trace = engine.ask(goal)
-        except TypeError as e:           # engine bug #7 (int vs name comparison): fail closed, never a 500
+        except (yog.YogError, TypeError) as e:     # an evaluation error: fail closed, never a 500
             return AskResult(answer=False, trace=[f"engine error, failing closed: {e}"])
         except EvaluationLimit:
             return AskResult(answer=False, trace=[LIMIT_REASON])

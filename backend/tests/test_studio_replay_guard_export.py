@@ -220,7 +220,8 @@ def test_pack_contents_and_manifest_hashes():
     r = c.post("/studio/export", json={"policy_id": rec["id"], "source": (AGENTS / "smart_home_mcp.py").read_text(encoding="utf-8"), "filename": "smart_home_mcp.py"})
     assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
     z = zipfile.ZipFile(io.BytesIO(r.content))
-    assert sorted(z.namelist()) == ["README.txt", "REPORT.html", "manifest.json", "policy.yog", "scenarios.json", "smart_home_mcp.py", "yog.py", "yog_runtime.py"]
+    assert sorted(z.namelist()) == ["README.txt", "REPORT.html", "YOG-LICENSE.txt", "YOG-NOTICE.txt", "manifest.json", "policy.yog",
+                                   "scenarios.json", "smart_home_mcp.py", "yog.py", "yog_runtime.py"]
     m = json.loads(z.read("manifest.json"))
     assert m["policy_id"] == rec["id"] and m["policy_sha256"] == hashlib.sha256(DEMO.encode()).hexdigest()
     for name, info in m["files"].items():
@@ -266,7 +267,8 @@ def test_export_is_per_visitor_and_preview_matches():
     rec = approve(c1)
     assert c2.post("/studio/export", json={"policy_id": rec["id"]}).status_code == 404
     p = c1.post("/studio/export/preview", json={"policy_id": rec["id"], "source": "x = 1", "filename": "a.py"}).json()
-    assert p["ok"] and p["files"] == ["policy.yog", "REPORT.html", "scenarios.json", "manifest.json", "a.py", "yog_runtime.py", "yog.py", "README.txt"]
+    assert p["ok"] and p["files"] == ["policy.yog", "REPORT.html", "scenarios.json", "manifest.json", "a.py", "yog_runtime.py",
+                                       "yog.py", "YOG-LICENSE.txt", "YOG-NOTICE.txt", "README.txt"]
     assert c1.post("/studio/export/preview", json={"policy_id": "demo"}).json()["ok"] is False
 
 

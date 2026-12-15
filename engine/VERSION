@@ -1,1 +1,3 @@
-82ac353bc025a4b67a1318a4b67ce6f42d6d3120
+c68b262f29d5fd8e162dee1be51959a244df224a
+# engine/yog_ref.py = yog_engine reference/yog_ref.py at this commit (YOG 1.0.0, Apache-2.0, see engine/LICENSE and
+# engine/NOTICE). The C engine is pinned separately in engine/c_front/VERSION (same commit).

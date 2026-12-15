@@ -15,7 +15,7 @@ C="$ROOT/engine/c_front"
 PKG="$ROOT/packaging"
 COMMIT=$(sed -n 's/^commit:[[:space:]]*\([0-9a-f]\{7\}\).*/\1/p' "$C/VERSION")
 [ -n "$COMMIT" ] || { echo "no commit in $C/VERSION" >&2; exit 1; }
-SRCS="src/lexer/lexer.c src/parser/*.c src/sema/*.c src/ir/*.c src/vm/*.c src/api/yog.c tools/yogc.c"
+SRCS="$(tr '\n' ' ' < "$C/SOURCES") tools/yogc.c"      # engine/c_front/SOURCES: the one list of library files
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT"
@@ -41,12 +41,14 @@ set +e; "$LIN/yogc" check "$PKG/common/policy.yog" bob can_delete database_1 >/d
 # ---- package contents
 readme | crlf /dev/stdin > "$WIN/README.txt"
 crlf "$C/LICENSE" > "$WIN/LICENSE.txt"
+crlf "$C/NOTICE" > "$WIN/NOTICE.txt"
 crlf "$PKG/common/policy.yog" > "$WIN/policy.yog"
 readme > "$LIN/README.txt"
 cp "$C/LICENSE" "$LIN/LICENSE"
+cp "$C/NOTICE" "$LIN/NOTICE"
 cp "$PKG/common/policy.yog" "$LIN/policy.yog"
 install -m 755 "$PKG/linux/install.sh" "$LIN/install.sh"
-chmod 644 "$WIN"/*.txt "$WIN/policy.yog" "$LIN/README.txt" "$LIN/LICENSE" "$LIN/policy.yog"
+chmod 644 "$WIN"/*.txt "$WIN/policy.yog" "$LIN/README.txt" "$LIN/LICENSE" "$LIN/NOTICE" "$LIN/policy.yog"
 chmod 755 "$WIN/yogc.exe" "$LIN/yogc" "$WIN" "$LIN"
 
 # ---- Windows installer + zip, Linux tarball (fixed timestamps/owners so rebuilds of the same commit match)
