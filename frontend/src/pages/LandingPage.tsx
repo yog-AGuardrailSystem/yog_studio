@@ -230,7 +230,7 @@ export default function LandingPage() {
         <p className="mt-3 max-w-3xl text-sm text-slate-400">
           Measured by running the test programs in{' '}
           <a className="link" href={ENGINE_REPO} target="_blank" rel="noreferrer">the engine repository</a> at commit {MEASURED_AT}.
-          {MEASURED_AT !== RUNNING_ENGINE && (
+          {(MEASURED_AT as string) !== RUNNING_ENGINE && (
             <span data-testid="figures-stale"> These figures were measured before YOG 1.0. Studio now runs YOG 1.0.0 (commit {RUNNING_ENGINE}); they will be re-measured on it.</span>
           )}
         </p>
