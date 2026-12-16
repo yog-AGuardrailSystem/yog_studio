@@ -27,8 +27,10 @@ for (const [name, path, sel] of [['home', '/', '.mkt'], ['how it works', '/how-i
 await page.goto(BASE + '/')
 await page.waitForSelector('[data-testid=theme-toggle]')
 await page.getByTestId('theme-toggle').click()
+// wait for the icon, not a fixed time: on CI the software-rendered globe can delay React's re-render past 1.3 s
+const sunUp = await page.waitForFunction(() => document.querySelector('[data-testid=theme-toggle]')?.getAttribute('data-icon') === 'sun', null, { timeout: 8000 }).then(() => true, () => false)
 await page.waitForTimeout(1300)
-check('click turns the moon into a sun', (await icon()) === 'sun')
+check('click turns the moon into a sun', sunUp, String(await icon()))
 check('the page is in the light theme', (await theme()) === 'light')
 check('the home page ground is white', isLightGround(await ground('.mkt')), await ground('.mkt'))
 check('the primary button stays gold', (await page.evaluate(() => getComputedStyle(document.querySelector('.mkt .btn-primary')).backgroundColor)) === 'rgb(245, 185, 66)')
@@ -52,7 +54,7 @@ check('hub 3D scene is ready in the light theme', await page.waitForSelector('[d
 
 // ---- click again: back to dark
 await page.getByTestId('theme-toggle').click()
-await page.waitForTimeout(1300)
+await page.waitForFunction(() => document.querySelector('[data-testid=theme-toggle]')?.getAttribute('data-icon') === 'moon', null, { timeout: 8000 }).catch(() => {})
 check('click the sun: back to the moon and the dark theme', (await icon()) === 'moon' && (await theme()) === 'dark')
 
 const real = errors.filter((e) => !/favicon|ResizeObserver|WebGL|GPU/i.test(e))
