@@ -39,15 +39,15 @@ Studio generates scenarios (requests the agent might make, each with the answer 
 
 ### 5. Patch your agent
 
-Studio shows a side-by-side diff of your agent's code with a check added before every tool runs. It changes only what it must, and you download the patched file.
+Studio shows a side-by-side diff of your agent's code with a check added before every tool runs. It changes only what it must, and you download the patched file. [What the patch does](/docs/studio/runtime).
 
 ## The device simulator
 
-The device simulator is a pretend smart home (a door lock, a thermostat, a water valve) driven by an agent. Ask the agent to unlock the door at 3am and you see YOG answer DENY, the door stay locked, and the reason on screen.
+The [device simulator](/docs/studio/device) is a pretend smart home (a door lock, a thermostat, a water valve) driven by an agent. Ask the agent to unlock the door at 3am and you see YOG answer DENY, the door stay locked, and the reason on screen.
 
 ## Seventeen tools
 
-Beyond the five stages, Studio has tools for writing, understanding, testing, shipping and operating policies: a Workbench with a live compiler, a policy map, a gap analyzer, a red-team generator, an audit log and more. Open Studio to see them all.
+Beyond the five stages, Studio has tools for writing, understanding, testing, shipping and operating policies: a Workbench with a live compiler, a policy map, a gap analyzer, a red-team generator, an audit log and more. [See them all](/docs/studio/overview).
 
 ## The rule Studio follows
 

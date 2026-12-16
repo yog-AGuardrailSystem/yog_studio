@@ -87,7 +87,7 @@ query is_admin(bob)
 | `yogc explain POLICY` | a summary of what the policy can decide |
 | `yogc run POLICY` | answer every `query` in the file |
 
-Run `yogc` with no arguments to see every command and option.
+All of them are on the [yogc page](/docs/tools/yogc).
 
 ## Testing in Studio
 

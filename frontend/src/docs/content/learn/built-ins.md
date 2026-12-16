@@ -77,7 +77,7 @@ The last request names a trusted host, but its address is on the internal networ
 - Anything with structure → `matches` (patterns run in linear time, so a hostile pattern cannot freeze the engine).
 - IP addresses → `cidr`. It understands IPv4 and IPv6.
 
-The [built-ins reference](/docs/learn/built-ins) has the exact rules for each, including the regular-expression syntax.
+The [built-ins reference](/docs/language/built-ins) has the exact rules for each, including the regular-expression syntax.
 
 ## Try it
 

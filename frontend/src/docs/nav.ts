@@ -31,8 +31,67 @@ export const SECTIONS: DocSection[] = [
     ],
   },
   {
+    slug: 'language', title: 'Language reference', pages: [
+      { slug: 'syntax', title: 'Syntax', summary: 'Names, variables, strings, numbers, comments and indentation.' },
+      { slug: 'statements', title: 'Statements', summary: 'version, input, fact, rule, allow, deny, require_approval, query.' },
+      { slug: 'built-ins', title: 'Built-in predicates', summary: 'Every built-in with its exact rules.' },
+      { slug: 'decisions', title: 'How decisions are made', summary: 'Precedence, evaluation order and the laws YOG keeps.' },
+      { slug: 'compile-rules', title: 'Compile-time rules', summary: 'The checks C0 to C9 that run before any request.' },
+      { slug: 'limits', title: 'Limits', summary: 'Resource limits and what happens when one is hit.' },
+      { slug: 'versions', title: 'Version 1 and version 2', summary: 'What changed and how old policies behave.' },
+      { slug: 'grammar', title: 'Grammar', summary: 'The whole language on one page.' },
+    ],
+  },
+  {
+    slug: 'guides', title: 'Guides', pages: [
+      { slug: 'roles', title: 'Roles and permissions', summary: 'Role-based access with inherited roles.' },
+      { slug: 'ownership', title: 'Owners and resources', summary: 'Let people act only on what they own.' },
+      { slug: 'file-paths', title: 'Safe file paths', summary: 'Keep an agent inside one folder.' },
+      { slug: 'urls', title: 'URLs and networks', summary: 'Allow trusted sites, block internal addresses.' },
+      { slug: 'commands', title: 'Shell and SQL commands', summary: 'Block dangerous commands, approve risky ones.' },
+      { slug: 'mcp-server', title: 'Guard an MCP server', summary: 'Put YOG in front of every tool of an MCP server.' },
+      { slug: 'python-agent', title: 'Guard a Python agent', summary: 'Call yog.check() before each tool runs.' },
+      { slug: 'migrate', title: 'Move a policy to version 2', summary: 'Upgrade a version 1 policy safely.' },
+    ],
+  },
+  {
+    slug: 'tools', title: 'Tools and APIs', pages: [
+      { slug: 'yogc', title: 'yogc command line', summary: 'Every command, option and exit code.' },
+      { slug: 'json', title: 'JSON requests and results', summary: 'The request format and how it becomes facts.' },
+      { slug: 'c-api', title: 'C API', summary: 'Embed the engine in a C or C++ program.' },
+      { slug: 'python', title: 'Python reference engine', summary: 'Run YOG from Python with no build step.' },
+      { slug: 'rest-api', title: 'Studio REST API', summary: 'The HTTP endpoints YOG Studio exposes.' },
+    ],
+  },
+  {
+    slug: 'studio', title: 'YOG Studio', pages: [
+      { slug: 'overview', title: 'How Studio works', summary: 'The five stages and the seventeen tools.' },
+      { slug: 'conventions', title: 'Studio policy conventions', summary: 'How Studio names actions, actors and context.' },
+      { slug: 'runtime', title: 'The patched agent', summary: 'What the yog.check() call added to your code does.' },
+      { slug: 'device', title: 'Device simulator', summary: 'The smart-home demo and how YOG blocks a command.' },
+    ],
+  },
+  {
+    slug: 'security', title: 'Security', pages: [
+      { slug: 'model', title: 'Security model', summary: 'Fail closed, deterministic, and what that means for you.' },
+      { slug: 'threat-model', title: 'Threat model', summary: 'What YOG protects against and what it does not.' },
+      { slug: 'known-limits', title: 'Known limits', summary: 'Honest notes on the current release.' },
+    ],
+  },
+  {
+    slug: 'evidence', title: 'Evidence', pages: [
+      { slug: 'benchmarks', title: 'Engine benchmarks', summary: 'Speed measurements and how they were taken.' },
+      { slug: 'agent-security', title: 'Agent security tests', summary: 'Offline replays of public agent-attack suites.' },
+      { slug: 'translator', title: 'Translator benchmark', summary: 'How well Studio turns English into YOG.' },
+    ],
+  },
+  {
     slug: 'help', title: 'Help', pages: [
       { slug: 'errors', title: 'Error messages', summary: 'Every compile error, what it means and how to fix it.' },
+      { slug: 'glossary', title: 'Glossary', summary: 'Every YOG word in one sentence.' },
+      { slug: 'faq', title: 'FAQ', summary: 'Short answers to common questions.' },
+      { slug: 'changelog', title: 'Changelog', summary: 'What changed in each release.' },
+      { slug: 'license', title: 'License and credits', summary: 'Apache-2.0, and who built what.' },
     ],
   },
 ]

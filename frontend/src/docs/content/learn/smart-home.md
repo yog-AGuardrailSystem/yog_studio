@@ -91,8 +91,8 @@ The `-` tells `check-json` to read the request from standard input. The result i
 
 ## See it live
 
-The [device simulator](/docs/getting-started/studio-tour#the-device-simulator) in YOG Studio runs a policy like this one against an agent. Ask it to unlock the front door at 3am and watch YOG block it.
+The [device simulator](/docs/studio/device) in YOG Studio runs a policy like this one against an agent. Ask it to unlock the front door at 3am and watch YOG block it.
 
 ## Next
 
-You know the whole language now. Keep the [language reference](/docs/learn/facts) close for the exact rules, or browse the [guides](/docs/learn/allow-and-deny) for ready-made patterns.
+You know the whole language now. Keep the [language reference](/docs/language/syntax) close for the exact rules, or browse the [guides](/docs/guides/roles) for ready-made patterns.
