@@ -77,7 +77,7 @@ export function CompilerScenes() {
               {ts.map((t, i) => {
                 const gi = [...byLine.values()].slice(0, li).reduce((n, a) => n + a.length, 0) + i
                 return (
-                  <motion.span key={i} className={`rounded px-1.5 py-0.5 font-mono text-xs ${KIND[t.kind] ?? 'bg-slate-800 text-sky-200'}`} {...m(`scene:lexer:tok:${gi}`)}
+                  <motion.span key={i} className={`lex-tok rounded px-1.5 py-0.5 font-mono text-xs ${KIND[t.kind] ?? 'bg-slate-800 text-sky-200'}`} {...m(`scene:lexer:tok:${gi}`)}
                     initial={play ? { opacity: 0, scale: 0.4, y: -8 } : false} animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ delay: 0.35 * li + 0.04 * i, type: 'spring', stiffness: 380, damping: 18 }} title={t.kind}>
                     {t.value != null && t.value !== '' ? String(t.value) : t.kind}

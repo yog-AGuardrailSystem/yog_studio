@@ -48,6 +48,9 @@ html[data-theme="light"] .mkt .btn-secondary { background: rgba(20, 17, 11, .03)
 html[data-theme="light"] .mkt .btn-secondary:hover { background: rgba(245, 185, 66, .14); border-color: #b07a12; }
 html[data-theme="light"] .mkt .chip { border-color: rgba(138, 95, 12, .4); background: #fff6df; color: #6b4a0a; }
 html[data-theme="light"] .mkt .chip:hover { background: #ffecbf; border-color: #b07a12; }
+/* fills that stay dark in light mode keep white text (text-white / light ramps turn to ink above) */
+html[data-theme="light"] .mkt .lex-tok.bg-sky-800, html[data-theme="light"] .mkt .lex-tok.bg-amber-800, html[data-theme="light"] .mkt .lex-tok.bg-violet-800,
+html[data-theme="light"] .mkt .bg-emerald-700.text-white, html[data-theme="light"] .mkt .bg-red-700.text-white { color: #ffffff; }
 html[data-theme="light"] .hero-logo-fallback span { color: #b07a12; text-shadow: none; }
 html[data-theme="light"] .hero-logo-fallback::before { border-color: rgba(176, 122, 18, .4); box-shadow: 0 0 80px -10px rgba(245, 185, 66, .3) inset; }
 html[data-theme="light"] .gate-skeleton { background: radial-gradient(circle at 50% 50%, rgba(245, 185, 66, .18), transparent 60%); }
@@ -81,6 +84,8 @@ html[data-theme="light"] .studio-dark .text-link, html[data-theme="light"] .stud
 html[data-theme="light"] .studio-dark .btn-primary { box-shadow: 0 0 0 1px rgba(176, 122, 18, .45), 0 6px 20px -8px rgba(176, 122, 18, .5); }
 html[data-theme="light"] .studio-dark .btn-secondary { background: #fff; border-color: #d6d3d1; color: #1c1917; }
 html[data-theme="light"] .studio-dark .btn-secondary:hover { background: #fff8e6; border-color: #c48a12; }
+html[data-theme="light"] .studio-dark .chip { border-color: rgba(138, 95, 12, .4); background: #fff6df; color: #6b4a0a; }
+html[data-theme="light"] .studio-dark .chip:hover { background: #ffecbf; border-color: #b07a12; }
 html[data-theme="light"] .studio-dark .spinner { border-color: #e7e5e4; border-top-color: #8a5f0c; }
 html[data-theme="light"] .studio-dark .skeleton { background: linear-gradient(90deg, #f0ede8 25%, #f8f6f2 50%, #f0ede8 75%); background-size: 200% 100%; }
 html[data-theme="light"] .studio-dark ::selection { background: rgba(245, 185, 66, .4); color: #1c1917; }
