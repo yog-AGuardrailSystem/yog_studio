@@ -115,6 +115,9 @@ jobs:
       - name: Theme button (moon to sun, white and gold, remembered, every header)
         working-directory: e2e
         run: node theme.mjs
+      - name: Docs (menu, sidebar, deep links, search, code blocks, mobile menu)
+        working-directory: e2e
+        run: node docs.mjs
       - name: Accessibility (axe contrast and structure, dark and light themes)
         working-directory: e2e
         run: node axe.mjs

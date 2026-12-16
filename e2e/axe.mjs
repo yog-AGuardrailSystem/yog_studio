@@ -29,6 +29,8 @@ async function tour() {
   }
   await page.goto(BASE + '/how-it-works'); await page.waitForSelector('[data-testid=stage]'); await settle(1500); await scan('how it works')
   await page.goto(BASE + '/download'); await page.waitForSelector('[data-testid=dl-unsigned-note]'); await settle(800); await scan('download')
+  await page.goto(BASE + '/docs'); await page.waitForSelector('[data-testid=docs]'); await settle(500); await scan('docs home')
+  await page.goto(BASE + '/docs/getting-started/quickstart'); await page.waitForSelector('[data-testid=copy-code]'); await settle(500); await scan('docs page')
   
   await page.goto(BASE + '/studio'); await page.waitForSelector('[data-testid=tool-count]'); await settle(1500); await scan('studio hub')
   
