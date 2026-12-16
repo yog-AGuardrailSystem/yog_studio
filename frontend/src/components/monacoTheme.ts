@@ -34,7 +34,8 @@ export const defineYogLightTheme: BeforeMount = (monaco) => {
   monaco.editor.defineTheme(YOG_LIGHT, {
     base: 'vs',
     inherit: true,
-    rules: [{ token: 'comment', foreground: '3f6f2a' }],
+    // vs paints 'type' (predicate names) #008080: 4.4:1 on this background, under AA
+    rules: [{ token: 'comment', foreground: '3f6f2a' }, { token: 'type', foreground: '006666' }],
     colors: {
       'editor.background': '#fffdf8',
       'editor.lineHighlightBackground': '#f5b9421a',
