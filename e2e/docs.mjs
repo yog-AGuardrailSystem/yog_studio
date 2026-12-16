@@ -36,8 +36,8 @@ check('prev link moves back', true)
 // ---- deep link with anchor
 await page.goto(BASE + '/docs/help/errors#facts-rules-and-variables')
 await page.waitForSelector('#facts-rules-and-variables')
-const top = await page.evaluate(() => document.getElementById('facts-rules-and-variables').getBoundingClientRect().top)
-check('deep link scrolls to its heading', top >= -5 && top < 400, String(top))
+const landed = await page.waitForFunction(() => { const t = document.getElementById('facts-rules-and-variables')?.getBoundingClientRect().top; return t > -5 && t < 400 }, null, { timeout: 5000 }).then(() => true, () => false)
+check('deep link scrolls to its heading', landed)
 check('table of contents on wide screens', await page.locator('.docs-toc').isVisible())
 
 // ---- code blocks
