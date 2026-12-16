@@ -29,9 +29,10 @@ check('active link marked', (await page.locator('.docs-side-link.active', { hasT
 await page.getByTestId('doc-next').click()
 await page.waitForFunction(() => location.pathname !== '/docs/getting-started/install')
 check('next link moves on', new URL(page.url()).pathname.startsWith('/docs/'))
-await page.getByTestId('doc-prev').click()
-await page.waitForFunction(() => location.pathname === '/docs/getting-started/install')
-check('prev link moves back', true)
+// click the NEW page's prev link (the old article can still be on screen for a moment after the URL changes)
+const back = page.locator('[data-testid=doc-prev][href="/docs/getting-started/install"]')
+const backOk = await back.click({ timeout: 10000 }).then(() => page.waitForFunction(() => location.pathname === '/docs/getting-started/install', null, { timeout: 10000 })).then(() => true, () => false)
+check('prev link moves back', backOk, new URL(page.url()).pathname)
 
 // ---- deep link with anchor
 await page.goto(BASE + '/docs/help/errors#facts-rules-and-variables')
@@ -65,8 +66,8 @@ check('Enter opens the top hit', new URL(page.url()).pathname.startsWith('/docs/
 
 // ---- unknown page
 await page.goto(BASE + '/docs/nope/missing')
-await page.waitForFunction(() => location.pathname === '/docs')
-check('unknown page falls back to /docs', true)
+const fellBack = await page.waitForFunction(() => location.pathname === '/docs', null, { timeout: 10000 }).then(() => true, () => false)
+check('unknown page falls back to /docs', fellBack, new URL(page.url()).pathname)
 
 // ---- mobile
 const mob = await b.newContext({ viewport: { width: 390, height: 844 } })
@@ -79,8 +80,8 @@ check('mobile: sidebar hidden until Menu', !(await mp.locator('#docs-sidebar').i
 await mp.getByTestId('docs-menu').click()
 await mp.waitForSelector('#docs-sidebar.is-open')
 await mp.locator('#docs-sidebar .docs-side-link', { hasText: 'Rules' }).first().click()
-await mp.waitForFunction(() => location.pathname === '/docs/learn/rules')
-check('mobile: menu navigates', true)
+const mobOk = await mp.waitForFunction(() => location.pathname === '/docs/learn/rules', null, { timeout: 10000 }).then(() => true, () => false)
+check('mobile: menu navigates', mobOk, new URL(mp.url()).pathname)
 check('mobile: no sideways scroll', (await overflowX(mp)) <= 1, String(await overflowX(mp)))
 
 const real = errors.filter((e) => !/favicon|ResizeObserver|WebGL|GPU/i.test(e))
