@@ -26,3 +26,29 @@ export const defineYogTheme: BeforeMount = (monaco) => {
     },
   })
 }
+
+export const YOG_LIGHT = 'yog-light'
+
+/** White and gold for the light site theme; comments and line numbers keep AA contrast on white. */
+export const defineYogLightTheme: BeforeMount = (monaco) => {
+  monaco.editor.defineTheme(YOG_LIGHT, {
+    base: 'vs',
+    inherit: true,
+    rules: [{ token: 'comment', foreground: '3f6f2a' }],
+    colors: {
+      'editor.background': '#fffdf8',
+      'editor.lineHighlightBackground': '#f5b9421a',
+      'editor.selectionBackground': '#f5b94259',
+      'editorCursor.foreground': '#8a5f0c',
+      'editorLineNumber.foreground': '#6b645e',   // 5.6:1 on the editor background
+      'editorLineNumber.activeForeground': '#8a5f0c',
+      'diffEditor.insertedLineBackground': '#16a34a14',
+      'diffEditor.insertedTextBackground': '#16a34a26',
+      'diffEditor.removedLineBackground': '#dc262614',
+      'diffEditor.removedTextBackground': '#dc262626',
+    },
+  })
+}
+
+/** Defines both themes before Monaco mounts (pass as beforeMount). */
+export const defineYogThemes: BeforeMount = (monaco) => { defineYogTheme(monaco); defineYogLightTheme(monaco) }

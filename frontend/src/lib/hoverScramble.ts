@@ -70,7 +70,7 @@ const TARGETS = 'a, button, [role="button"], summary'
 const running = new WeakMap<Element, ScrambleRun>()
 
 function calm(): boolean {
-  return document.documentElement.dataset.motion === 'paused' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 function textSlots(el: Element): Text[] {

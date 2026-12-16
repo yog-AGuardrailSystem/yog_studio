@@ -1,7 +1,8 @@
 import Editor, { type OnMount } from '@monaco-editor/react'
 import '../lib/monacoSetup'
 import { useEffect, useRef } from 'react'
-import { defineYogTheme, YOG_DARK } from './monacoTheme'
+import { defineYogThemes } from './monacoTheme'
+import { useEditorTheme } from '../lib/useEditorTheme'
 
 type Monaco = Parameters<OnMount>[1]
 type EditorInstance = Parameters<OnMount>[0]
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export function CodeView({ value, language = 'python', height = '420px', readOnly = true, onChange, highlightLines = [], revealLine }: Props) {
+  const editorTheme = useEditorTheme()
   const editorRef = useRef<EditorInstance | null>(null)
   const monacoRef = useRef<Monaco | null>(null)
   const decoRef = useRef<{ clear: () => void } | null>(null)
@@ -46,8 +48,8 @@ export function CodeView({ value, language = 'python', height = '420px', readOnl
       <Editor
         height={height}
         language={language}
-        theme={YOG_DARK}
-        beforeMount={defineYogTheme}
+        theme={editorTheme}
+        beforeMount={defineYogThemes}
         value={value}
         onChange={(v) => onChange?.(v ?? '')}
         onMount={(ed, monaco) => {

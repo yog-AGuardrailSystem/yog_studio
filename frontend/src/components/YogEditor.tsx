@@ -3,7 +3,8 @@ import '../lib/monacoSetup'
 import { useEffect, useRef } from 'react'
 import type { Diagnostic } from '../api/compile'
 import { registerYog, YOG_LANG } from '../lib/yogLanguage'
-import { defineYogTheme, YOG_DARK } from './monacoTheme'
+import { defineYogThemes } from './monacoTheme'
+import { useEditorTheme } from '../lib/useEditorTheme'
 
 type EditorInstance = Parameters<OnMount>[0]
 type Monaco = Parameters<OnMount>[1]
@@ -26,12 +27,13 @@ const OPTIONS = {
 } as never
 
 function beforeMount(m: Parameters<NonNullable<React.ComponentProps<typeof Editor>['beforeMount']>>[0]) {
-  defineYogTheme(m)
+  defineYogThemes(m)
   registerYog(m)
 }
 
 /** The YOG editor: syntax colours, live error markers from the compiler, and trace highlighting. */
 export function YogEditor({ value, onChange, diagnostics, decidingLine, supportLines = [], height = '520px', onReady }: Props) {
+  const editorTheme = useEditorTheme()
   const ed = useRef<EditorInstance | null>(null)
   const mon = useRef<Monaco | null>(null)
   const deco = useRef<{ clear: () => void } | null>(null)
@@ -86,7 +88,7 @@ export function YogEditor({ value, onChange, diagnostics, decidingLine, supportL
       <Editor
         height={height}
         language={YOG_LANG}
-        theme={YOG_DARK}
+        theme={editorTheme}
         beforeMount={beforeMount}
         defaultValue={value}
         onChange={(v) => { emitted.current = [...emitted.current.slice(-40), v ?? '']; onChange(v ?? '') }}

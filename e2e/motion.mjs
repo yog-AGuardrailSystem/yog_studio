@@ -1,5 +1,5 @@
 // Motion tour: counts distinct registered motion behaviours (data-motion ids) seen while visiting the site,
-// checks the pause control really stops animation, and that reduced-motion shows final states.
+// checks motion is always on (no pause button, also in the light theme), and that OS reduced-motion shows final states.
 // Baseline before the motion round (measured): ~30 behaviours. Target: >= TARGET.
 import { BASE, check, launch, summary, watch } from './lib.mjs'
 
@@ -64,22 +64,21 @@ for (const id of seen) { const f = id.split(':').slice(0, 2).join(':'); families
 console.log(Object.entries(families).sort((a, c) => c[1] - a[1]).slice(0, 12).map(([k, v]) => `${k}=${v}`).join('  '))
 check(`at least ${TARGET} distinct registered behaviours`, total >= TARGET, String(total))
 
-// ---- pause control stops animation
+// ---- motion is always on: no pause button, animation runs (only the OS setting below calms it)
 await page.goto(BASE + '/')
-await page.waitForSelector('[data-testid=motion-toggle]')
+await page.waitForSelector('[data-testid=theme-toggle]')
 await page.waitForTimeout(1500)
 const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)
 check('animations are running by default', running > 0, String(running))
-await page.getByTestId('motion-toggle').click()
-await page.waitForTimeout(400)
-check('toggle marks the page paused', (await page.evaluate(() => document.documentElement.dataset.motion)) === 'paused')
-const after = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity).length)
-check('no infinite animation keeps running when paused', after === 0, String(after))
-await page.reload()
-await page.waitForTimeout(600)
-check('the choice is remembered after reload', (await page.evaluate(() => document.documentElement.dataset.motion)) === 'paused')
-check('particle canvas element exists (drawing is skipped when paused)', (await page.locator('[data-motion="fx:particles"]').count()) === 1)
-await page.getByTestId('motion-toggle').click()
+check('there is no motion on/off button', (await page.locator('[data-testid=motion-toggle]').count()) === 0)
+check('nothing marks the page paused', (await page.evaluate(() => document.documentElement.dataset.motion)) === undefined)
+await page.getByTestId('theme-toggle').click()
+await page.waitForTimeout(1300)
+const lit = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity).length)
+check('animation keeps running in the light theme too', lit > 0, String(lit))
+check('particle canvas element exists', (await page.locator('[data-motion="fx:particles"]').count()) === 1)
+await page.getByTestId('theme-toggle').click()
+await page.waitForTimeout(1300)
 
 // ---- OS reduced motion
 const rctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })

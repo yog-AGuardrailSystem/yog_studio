@@ -1,5 +1,5 @@
 ; Windows installer for yogc (the YOG policy compiler). Built on Linux with makensis by scripts/build_downloads.sh:
-;   makensis -DVERSION=<engine commit> -DSRC=<folder with yogc.exe, README.txt, LICENSE.txt, NOTICE.txt, policy.yog> -DOUTFILE=<setup.exe> yog.nsi
+;   makensis -DVERSION=<engine commit> -DAPPVER=<x.y.z> -DSRC=<folder with yogc.exe, README.txt, LICENSE.txt, NOTICE.txt, policy.yog> -DOUTFILE=<setup.exe> yog.nsi
 ; Per-user install (no administrator rights): %LOCALAPPDATA%\Programs\YOG, added to the user's PATH, with a Start-menu
 ; folder and an entry in "Installed apps". The uninstaller removes all of it, including the PATH entry.
 Unicode true
@@ -25,12 +25,12 @@ Name "${PRODUCT}"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\YOG"
 BrandingText "YOG engine ${VERSION}"
-VIProductVersion "0.1.0.0"
+VIProductVersion "${APPVER}.0"
 VIAddVersionKey "ProductName" "${PRODUCT}"
-VIAddVersionKey "ProductVersion" "engine ${VERSION}"
+VIAddVersionKey "ProductVersion" "${APPVER} (engine ${VERSION})"
 VIAddVersionKey "FileDescription" "Installer for yogc, the YOG policy compiler"
-VIAddVersionKey "FileVersion" "0.1.0.0"
-VIAddVersionKey "LegalCopyright" "MIT License, YOG engine team"
+VIAddVersionKey "FileVersion" "${APPVER}.0"
+VIAddVersionKey "LegalCopyright" "Apache-2.0, YOG engine team"
 
 !include "MUI2.nsh"
 !include "StrFunc.nsh"

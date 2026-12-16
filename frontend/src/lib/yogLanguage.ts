@@ -1,11 +1,14 @@
 import type * as monacoNs from 'monaco-editor'
+import { YOG_BUILTINS, YOG_KEYWORDS } from './yogSyntax'
 
 type Monaco = typeof monacoNs
 
 export const YOG_LANG = 'yog'
 let registered = false
 
-const KEYWORDS = ['fact', 'rule', 'allow', 'deny', 'query', 'not']
+const KEYWORDS: string[] = [...YOG_KEYWORDS]
+const KEYWORD_RE = new RegExp('\\b(' + KEYWORDS.join('|') + ')\\b')
+const BUILTIN_RE = new RegExp('\\b(' + YOG_BUILTINS.join('|') + ')(?=\\()')
 
 const SNIPPETS: { label: string; doc: string; body: string }[] = [
   { label: 'fact', doc: 'A piece of ground data', body: 'fact ${1:role}(${2:alice}, ${3:admin})' },
@@ -26,9 +29,11 @@ export function registerYog(monaco: Monaco): void {
       root: [
         [/#.*$/, 'comment'],
         [/"[^"]*"/, 'string'],
-        [/\b\d+\b/, 'number'],
+        [/-?\b\d+\b/, 'number'],
         [/==|!=|<=|>=|<|>/, 'operator'],
-        [/\b(fact|rule|allow|deny|query|not)\b/, 'keyword'],
+        [KEYWORD_RE, 'keyword'],
+        [/\b(true|false)\b/, 'number'],
+        [BUILTIN_RE, 'keyword'],
         [/\b_\b/, 'variable.predefined'],
         [/\b[A-Z][A-Za-z0-9_]*\b/, 'variable'],
         [/\b[a-z][A-Za-z0-9_]*(?=\()/, 'type.identifier'],

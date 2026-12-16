@@ -15,11 +15,19 @@ COPY engine/c_front/ ./
 RUN gcc -std=c11 -O2 -Wall -Wextra -I src src/lexer/lexer.c tools/lexdump.c -o /lexdump \
  && gcc -std=c11 -O2 -I src -I include $(tr -d '\r' < SOURCES) tools/yogc.c -o /yogc
 
-# Downloadable yogc packages for the /download page: Windows installer (NSIS) + zip, static Linux tarball, checksums.
-# Built from the same vendored engine/c_front, cross-compiled with mingw-w64; see scripts/build_downloads.sh.
+# Downloadable yogc packages for the /download page: Windows installer (NSIS) + zip, static Linux, macOS (Apple Silicon and
+# Intel), checksums. Built from the same vendored engine/c_front: mingw-w64 for Windows, zig (pinned, checksum-verified) for
+# macOS; see scripts/build_downloads.sh. CI's release-smoke job runs every package on a real machine of its OS.
 FROM debian:bookworm AS dist
+ARG ZIG_VERSION=0.17.1
+ARG ZIG_SHA256=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc libc6-dev gcc-mingw-w64-x86-64 nsis zip \
+      ca-certificates curl xz-utils \
  && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL -o /tmp/zig.tar.xz "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" \
+ && echo "${ZIG_SHA256}  /tmp/zig.tar.xz" | sha256sum -c - \
+ && mkdir -p /opt/zig && tar -xJf /tmp/zig.tar.xz -C /opt/zig --strip-components=1 && rm /tmp/zig.tar.xz \
+ && ln -s /opt/zig/zig /usr/local/bin/zig && zig version
 WORKDIR /src
 COPY engine/c_front/ engine/c_front/
 COPY packaging/ packaging/

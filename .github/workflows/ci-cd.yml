@@ -66,7 +66,7 @@ jobs:
         run: uv run python -m pytest -q -m c_differential
 
       - name: Smoke script syntax
-        run: bash -n scripts/smoke.sh
+        run: bash -n scripts/smoke.sh && bash -n scripts/smoke_release.sh && bash -n scripts/build_downloads.sh && sh -n packaging/macos/install.sh
       - name: Claims ledger points at real files
         run: python3 scripts/claims_check.py
 
@@ -100,7 +100,7 @@ jobs:
       - name: Landing and how-it-works
         working-directory: e2e
         run: node landing.mjs
-      - name: Hero globe (black and gold, forms the logo, hover/click/drag, pause, fallback)
+      - name: Hero globe (black and gold, forms the logo, hover/click/drag, light theme, fallback)
         working-directory: e2e
         run: node hero.mjs
       - name: Studio hub (all tools listed, Open links, old share links)
@@ -109,10 +109,16 @@ jobs:
       - name: Studio tools (why, map, gaps, red-team, strength, templates, history, audit, replay, guard, export, scorecard)
         working-directory: e2e
         run: node tools.mjs
-      - name: Motion tour (registry target, pause control, reduced motion)
+      - name: Motion tour (registry target, always on, OS reduced motion)
         working-directory: e2e
         run: node motion.mjs
-      - name: Accessibility (axe contrast and structure)
+      - name: Theme button (moon to sun, white and gold, remembered, every header)
+        working-directory: e2e
+        run: node theme.mjs
+      - name: Docs (menu, sidebar, deep links, search, code blocks, mobile menu)
+        working-directory: e2e
+        run: node docs.mjs
+      - name: Accessibility (axe contrast and structure, dark and light themes)
         working-directory: e2e
         run: node axe.mjs
       - name: Agent flow (upload, rules, review, patch, device)
@@ -164,13 +170,59 @@ jobs:
         run: bash scripts/smoke.sh http://localhost:10000 "$GITHUB_SHA" 120
       - name: The real C lexer is live in the image and agrees with the reference
         run: python3 scripts/check_c_lexer.py http://localhost:10000
+      - name: Copy the yogc downloads out of the image
+        run: docker cp yog:/app/downloads ./yogc-downloads && ls -l yogc-downloads
+      - name: Keep the downloads for the release smoke test
+        uses: actions/upload-artifact@v4
+        with:
+          name: yogc-downloads
+          path: yogc-downloads/
+          retention-days: 7
       - name: Container logs on failure
         if: failure()
         run: docker logs yog
 
+  release-smoke:
+    name: yogc downloads run on ${{ matrix.name }}
+    needs: [docker]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: Linux x64 }
+          - { os: windows-latest, name: Windows x64 }
+          - { os: macos-latest, name: macOS Apple Silicon }
+          - { os: macos-15-intel, name: macOS Intel }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: yogc-downloads
+          path: yogc-downloads
+      - name: Checksums match SHA256SUMS.txt
+        working-directory: yogc-downloads
+        run: if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS.txt; else shasum -a 256 -c SHA256SUMS.txt; fi
+      - name: Unpack and run yogc (validate, ALLOW/DENY/REQUIRE_APPROVAL exit codes, check-json, obligations)
+        run: bash scripts/smoke_release.sh yogc-downloads
+      - name: Windows installer installs silently and the installed yogc works
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem yogc-downloads -Filter 'yog-*-setup-windows-x64.exe' | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          $yogc = Join-Path $env:LOCALAPPDATA 'Programs\YOG\yogc.exe'
+          if (-not (Test-Path $yogc)) { throw "installer did not put yogc.exe at $yogc" }
+          & $yogc --version
+          if ($LASTEXITCODE -ne 0) { throw 'installed yogc --version failed' }
+
   deploy:
     name: Deploy to Render
-    needs: [test, e2e, docker]
+    needs: [test, e2e, docker, release-smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40

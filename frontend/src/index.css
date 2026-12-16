@@ -256,13 +256,25 @@ body {
 .trace-deciding-line { background: rgba(250, 204, 21, 0.12); box-shadow: inset 3px 0 0 #eab308; }
 .trace-support-line { background: rgba(56, 189, 248, 0.09); }
 
-/* ---- motion system: pause control + calm fallbacks ---- */
-.motion-toggle { border: 1px solid rgba(148,163,184,.4); border-radius: 9999px; padding: .2rem .7rem; font-size: .75rem; color: inherit; white-space: nowrap; }
-.motion-toggle:hover { border-color: var(--color-glow); }
-.motion-toggle:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 2px; }
-html[data-motion="paused"] *:not(.spinner), html[data-motion="paused"] *:not(.spinner)::before, html[data-motion="paused"] *:not(.spinner)::after {
-  animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+/* ---- theme button (moon / sun) and the theme switch reveal (lib/theme.ts, components/ThemeToggle.tsx) ---- */
+.theme-toggle {
+  position: relative; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none;
+  border-radius: 9999px; border: 1px solid rgba(245, 185, 66, .45); color: #f5b942; background: rgba(245, 185, 66, .06);
+  transition: border-color .2s, background-color .2s, box-shadow .25s;
 }
+.theme-toggle:hover { border-color: #f5b942; background: rgba(245, 185, 66, .14); box-shadow: 0 0 22px -4px rgba(245, 185, 66, .6); }
+.theme-toggle:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 2px; }
+.theme-toggle svg { overflow: visible; }
+.theme-sparks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.theme-ring { position: absolute; left: -1.1rem; top: -1.1rem; width: 2.2rem; height: 2.2rem; border-radius: 9999px; border: 2px solid #f5b942; }
+.theme-spark { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 9999px; background: #f5b942; box-shadow: 0 0 10px 2px rgba(245, 185, 66, .8); }
+/* the circle reveal is animated from script; the browser's default cross-fade is switched off for it */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+/* browsers without view transitions: a short colour cross-fade */
+html.theme-fade, html.theme-fade * { transition: background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease !important; }
+
+/* ---- calm fallback: only the visitor's OS "reduce motion" setting turns animation down ---- */
 @media (prefers-reduced-motion: reduce) {
   *:not(.spinner), *:not(.spinner)::before, *:not(.spinner)::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
