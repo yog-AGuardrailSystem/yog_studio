@@ -19,8 +19,8 @@ router = APIRouter()
 CONTENT_TYPES = {".exe": "application/vnd.microsoft.portable-executable", ".zip": "application/zip",
                  ".gz": "application/gzip", ".txt": "text/plain; charset=utf-8"}
 BUILD_HINT = ("Downloads are built into Studio's production image. To build them locally run "
-              "scripts/build_downloads.sh backend/data/downloads (needs gcc, mingw-w64 and NSIS, or use the Docker "
-              "command at the top of that script).")
+              "scripts/build_downloads.sh backend/data/downloads (needs gcc, mingw-w64, NSIS and zig; or build the Docker "
+              "image, whose dist stage has them all).")
 
 
 class DownloadFile(BaseModel):
@@ -35,6 +35,7 @@ class DownloadFile(BaseModel):
 
 class DownloadManifest(BaseModel):
     available: bool
+    version: str | None = None             # engine release, e.g. 1.0.0 (file names carry it: yog-1.0.0-...)
     engine_commit: str | None = None
     built_at: str | None = None
     files: list[DownloadFile] = Field(default_factory=list)
@@ -57,7 +58,7 @@ def _manifest() -> DownloadManifest:
     if not files:
         return DownloadManifest(available=False, note=BUILD_HINT)
     sums = "/api/downloads/SHA256SUMS.txt" if (folder / "SHA256SUMS.txt").is_file() else None
-    return DownloadManifest(available=True, engine_commit=raw.get("engine_commit"), built_at=raw.get("built_at"),
+    return DownloadManifest(available=True, version=raw.get("version"), engine_commit=raw.get("engine_commit"), built_at=raw.get("built_at"),
                             files=files, checksums_url=sums)
 
 
